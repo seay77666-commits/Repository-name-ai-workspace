@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Workspace 智能工作台</title>
+  <style>
+    :root{
+      --bg:#F6F8FC;
+      --card:#FFFFFF;
+      --text:#0F172A;
+      --muted:#64748B;
+      --line:#E6EBF3;
+      --soft:#F1F5FF;
+      --primary:#2563EB;
+      --primary-2:#1D4ED8;
+      --shadow:0 8px 24px rgba(15,23,42,.08);
+      --shadow-sm:0 4px 14px rgba(15,23,42,.08);
+      --radius:14px;
+      --radius-sm:12px;
+      --nav-h:56px;
+      --side-w:260px;
+      --composer-h:66px;
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      background:var(--bg);
+    }
+
+    /* 顶部导航 */
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      height:var(--nav-h);
+      background:rgba(255,255,255,.86);
+      border-bottom:1px solid var(--line);
+      backdrop-filter:saturate(140%) blur(10px);
+    }
+    .topbar-inner{
+      height:100%;
+      display:flex;
+      align-items:center;
+      gap:18px;
+      padding:0 18px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      min-width:240px;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .logo{
+      width:26px; height:26px; border-radius:8px;
+      background:linear-gradient(135deg, rgba(37,99,235,.14), rgba(37,99,235,.06));
+      border:1px solid rgba(37,99,235,.22);
+      position:relative;
+    }
+    .logo:before{
+      content:"";
+      position:absolute; inset:6px;
+      border-radius:6px;
+      border:1px solid rgba(37,99,235,.35);
+      background:rgba(37,99,235,.06);
+    }
+    .tabs{
+      display:flex; align-items:center; gap:6px;
+      flex:1;
+    }
+    .tab{
+      height:34px;
+      padding:0 12px;
+      border-radius:10px;
+      border:1px solid transparent;
+      color:var(--muted);
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:14px;
+      cursor:pointer;
+      user-select:none;
+      text-decoration:none;
+    }
+    .tab:hover{background:#fff; border-color:var(--line); color:#334155}
+    .tab.active{
+      background:var(--soft);
+      border-color:rgba(37,99,235,.18);
+      color:#1E40AF;
+      font-weight:600;
+    }
+    .right{
+      display:flex; align-items:center; gap:10px;
+    }
+    .pill{
+      height:34px;
+      padding:0 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--muted);
+      display:flex; align-items:center; gap:8px;
+      font-size:13px;
+    }
+    .avatar{
+      width:34px; height:34px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg,#fff,#F3F6FF);
+      display:grid; place-items:center;
+      color:#334155;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow:0 2px 8px rgba(15,23,42,.06);
+    }
+
+    /* 主布局 */
+    .layout{
+      height:calc(100vh - var(--nav-h));
+      display:flex;
+      overflow:hidden;
+    }
+
+    /* 左侧栏 */
+    .sidebar{
+      width:var(--side-w);
+      background:#fff;
+      border-right:1px solid var(--line);
+      padding:14px 12px;
+      overflow:auto;
+    }
+    .side-section{margin:8px 0 14px}
+    .side-title{
+      margin:10px 10px 8px;
+      font-size:12px;
+      color:#94A3B8;
+      letter-spacing:.6px;
+      text-transform:none;
+    }
+    .navitem{
+      width:100%;
+      display:flex; align-items:center; gap:10px;
+      padding:10px 10px;
+      border-radius:12px;
+      color:#334155;
+      border:1px solid transparent;
+      background:transparent;
+      cursor:pointer;
+      font-size:14px;
+      text-align:left;
+      text-decoration:none;
+    }
+    .navitem:hover{background:#F8FAFF; border-color:var(--line)}
+    .navitem.active{
+      background:var(--soft);
+      border-color:rgba(37,99,235,.18);
+      color:#1E40AF;
+      font-weight:600;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:999px;
+      background:#CBD5E1;
+    }
+    .navitem.active .dot{background:rgba(37,99,235,.75)}
+    .subgroup{
+      border:1px solid var(--line);
+      border-radius:var(--radius-sm);
+      background:#fff;
+      overflow:hidden;
+      box-shadow:0 2px 10px rgba(15,23,42,.04);
+    }
+    .subhead{
+      padding:10px 12px;
+      font-size:13px;
+      color:#475569;
+      background:#F8FAFF;
+      border-bottom:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .sublist{padding:6px}
+    .subitem{
+      width:100%;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      padding:9px 10px;
+      border-radius:10px;
+      border:1px solid transparent;
+      background:transparent;
+      cursor:pointer;
+      color:#334155;
+      font-size:13px;
+      text-align:left;
+    }
+    .subitem:hover{background:#F6F9FF; border-color:#DFE8FF}
+    .subitem.active{
+      background:rgba(37,99,235,.10);
+      border-color:rgba(37,99,235,.20);
+      color:#1E40AF;
+      font-weight:700;
+    }
+    .badge{
+      font-size:12px;
+      color:#64748B;
+      background:#F1F5F9;
+      border:1px solid #E2E8F0;
+      padding:2px 8px;
+      border-radius:999px;
+    }
+
+    /* 中间内容区 */
+    .main{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+    .content{
+      flex:1;
+      overflow:auto;
+      padding:18px 22px calc(var(--composer-h) + 18px);
+    }
+    .hero{
+      background:linear-gradient(180deg, rgba(37,99,235,.10), rgba(37,99,235,0));
+      border:1px solid rgba(37,99,235,.16);
+      border-radius:18px;
+      padding:18px 18px;
+      margin-bottom:16px;
+      box-shadow:0 10px 30px rgba(37,99,235,.06);
+    }
+    .title{
+      margin:0;
+      font-size:26px;
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+    .subtitle{
+      margin:10px 0 0;
+      color:#7C8AA3;
+      font-size:14px;
+    }
+
+    .thread{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      max-width:980px;
+    }
+
+    /* 消息：用户（右） */
+    .row{
+      display:flex;
+      gap:12px;
+      align-items:flex-end;
+    }
+    .row.user{justify-content:flex-end}
+    .bubble{
+      max-width:68%;
+      background:linear-gradient(180deg, rgba(37,99,235,.10), rgba(37,99,235,.06));
+      border:1px solid rgba(37,99,235,.18);
+      color:#0B2A6B;
+      padding:12px 14px;
+      border-radius:18px;
+      border-bottom-right-radius:8px;
+      box-shadow:var(--shadow-sm);
+      font-size:14px;
+      line-height:1.6;
+      white-space:pre-wrap;
+    }
+    .meta{
+      font-size:12px;
+      color:#94A3B8;
+      margin:0 6px 2px;
+      user-select:none;
+    }
+
+    /* 消息：AI（左） */
+    .row.ai{justify-content:flex-start}
+    .ai-card{
+      max-width:78%;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px 16px 14px;
+      box-shadow:0 10px 28px rgba(15,23,42,.10);
+    }
+    .ai-bubble{
+      max-width:86%;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:12px 14px;
+      box-shadow:0 10px 28px rgba(15,23,42,.10);
+      color:#0F172A;
+      font-size:14px;
+      line-height:1.7;
+      white-space:pre-wrap;
+    }
+    .ai-head{
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap:12px;
+      margin-bottom:12px;
+      padding-bottom:12px;
+      border-bottom:1px solid #EEF2FF;
+    }
+    .ai-hgroup{min-width:0}
+    .ai-title{
+      margin:0;
+      font-size:16px;
+      font-weight:800;
+      letter-spacing:.2px;
+      color:#0F172A;
+    }
+    .ai-desc{
+      margin:6px 0 0;
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.6;
+    }
+    .chip{
+      font-size:12px;
+      color:#1E40AF;
+      background:rgba(37,99,235,.10);
+      border:1px solid rgba(37,99,235,.18);
+      padding:4px 10px;
+      border-radius:999px;
+      white-space:nowrap;
+      user-select:none;
+    }
+    .ai-body{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+    .section{
+      border:1px solid #EAF0FF;
+      background:linear-gradient(180deg, #FBFCFF, #FFFFFF);
+      border-radius:14px;
+      padding:12px 12px;
+    }
+    .section h4{
+      margin:0 0 10px;
+      font-size:13px;
+      font-weight:800;
+      color:#0F172A;
+      letter-spacing:.2px;
+    }
+    .section h4:before{
+      content:"";
+      display:inline-block;
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:rgba(37,99,235,.55);
+      margin-right:8px;
+      transform:translateY(-1px);
+    }
+    .list{
+      margin:0;
+      padding-left:18px;
+      color:#334155;
+      font-size:13px;
+      line-height:1.7;
+    }
+    .kv{
+      display:grid;
+      grid-template-columns:120px 1fr;
+      gap:8px 10px;
+      font-size:13px;
+      color:#334155;
+    }
+    .k{color:#64748B}
+    .v{color:#0F172A}
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:4px;
+      padding-top:12px;
+      border-top:1px solid #EEF2FF;
+    }
+    .btn{
+      height:32px;
+      padding:0 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:#334155;
+      cursor:pointer;
+      font-size:13px;
+    }
+    .btn:hover{background:#F8FAFF}
+    .btn.primary{
+      background:var(--primary);
+      border-color:rgba(37,99,235,.35);
+      color:#fff;
+    }
+    .btn.primary:hover{background:var(--primary-2)}
+
+    /* 首页主内容 */
+    .home{
+      max-width:1040px;
+      margin:0 auto;
+      padding:6px 0 24px;
+    }
+    .home.is-session .caps{display:none}
+    .home.is-session .home-textarea{
+      min-height:92px;
+      padding-bottom:12px;
+    }
+    .session-view{
+      margin:0 0 14px;
+    }
+    .session-thread{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .home-input{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      box-shadow:0 10px 28px rgba(15,23,42,.08);
+      padding:12px 12px;
+      position:relative;
+    }
+    .home-input:focus-within{
+      border-color:rgba(37,99,235,.30);
+      box-shadow:0 12px 34px rgba(37,99,235,.12), 0 10px 28px rgba(15,23,42,.06);
+    }
+    .home-textarea{
+      width:100%;
+      min-height:140px;
+      resize:vertical;
+      border:0;
+      outline:none;
+      font-size:15px;
+      line-height:1.7;
+      font-family:var(--font);
+      color:#0F172A;
+      background:transparent;
+      padding-right:92px;
+      padding-bottom:46px;
+    }
+    .home-meta{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:10px 2px 0;
+      flex-wrap:wrap;
+    }
+    .home-tools{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .toolbtn{
+      height:34px;
+      padding:0 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:#334155;
+      cursor:pointer;
+      font-size:13px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .toolbtn:hover{background:#F8FAFF}
+    .toolbtn.icon{
+      width:34px;
+      padding:0;
+      justify-content:center;
+      gap:0;
+    }
+    .toolbtn.icon svg{
+      width:18px;
+      height:18px;
+      stroke:currentColor;
+      fill:none;
+      stroke-width:1.8;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+    .model{
+      height:28px;
+      padding:0 10px;
+      border-radius:999px;
+      border:1px solid #E2E8F0;
+      background:#F8FAFF;
+      color:#475569;
+      font-size:12px;
+      display:inline-flex;
+      align-items:center;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .modelbtn{
+      height:34px;
+      padding:0 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:#334155;
+      cursor:pointer;
+      font-size:13px;
+      display:inline-flex;
+      align-items:center;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .modelbtn:hover{background:#F8FAFF}
+    .home-send{
+      position:absolute;
+      right:12px;
+      bottom:12px;
+      height:40px;
+      padding:0 18px;
+      border-radius:14px;
+      border:1px solid rgba(37,99,235,.28);
+      background:linear-gradient(180deg, rgba(37,99,235,.98), rgba(37,99,235,.90));
+      color:#fff;
+      cursor:pointer;
+      font-weight:800;
+      letter-spacing:.2px;
+      box-shadow:0 10px 24px rgba(37,99,235,.18);
+    }
+    .home-send:hover{background:linear-gradient(180deg, rgba(29,78,216,.98), rgba(29,78,216,.90))}
+    .home-send:active{transform:translateY(1px)}
+    .home-picked{
+      margin-top:10px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .pick{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid #E2E8F0;
+      background:#FFFFFF;
+      box-shadow:0 6px 18px rgba(15,23,42,.06);
+      max-width:100%;
+    }
+    .pick-ic{
+      width:18px;
+      height:18px;
+      color:#2563EB;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      flex:0 0 auto;
+    }
+    .pick-ic svg{
+      width:18px;
+      height:18px;
+      stroke:currentColor;
+      fill:none;
+      stroke-width:1.8;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+    .pick-name{
+      font-size:13px;
+      color:#0F172A;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      max-width:520px;
+    }
+
+    .dropdown-menu{
+      position:fixed;
+      z-index:1000;
+      min-width:180px;
+      background:#FFFFFF;
+      border:1px solid var(--line);
+      border-radius:14px;
+      box-shadow:0 18px 44px rgba(15,23,42,.14);
+      padding:6px;
+    }
+    .dropdown-item{
+      width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid transparent;
+      background:transparent;
+      cursor:pointer;
+      font-size:13px;
+      color:#0F172A;
+      text-align:left;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .dropdown-item:hover{background:#F6F9FF; border-color:#DFE8FF}
+    .dropdown-item.active{
+      background:rgba(37,99,235,.10);
+      border-color:rgba(37,99,235,.20);
+      color:#1E40AF;
+      font-weight:800;
+    }
+    .dropdown-check{
+      width:16px;
+      height:16px;
+      border-radius:6px;
+      border:1px solid #E2E8F0;
+      background:#F8FAFF;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      color:#1E40AF;
+      font-size:12px;
+      line-height:1;
+    }
+    .caps{
+      margin-top:18px;
+    }
+    .caps-title{
+      margin:0 0 10px;
+      font-size:13px;
+      color:#64748B;
+      letter-spacing:.2px;
+    }
+    .cap-grid{
+      display:grid;
+      grid-template-columns:repeat(5, minmax(0, 1fr));
+      gap:12px;
+    }
+    .cap-card{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px 14px;
+      box-shadow:0 6px 18px rgba(15,23,42,.06);
+      cursor:pointer;
+      text-align:left;
+      min-height:78px;
+      transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease;
+      position:relative;
+      padding-left:44px;
+    }
+    .cap-icon{
+      position:absolute;
+      left:14px;
+      top:14px;
+      width:20px;
+      height:20px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      color:#2563EB;
+    }
+    .cap-icon svg{
+      width:18px;
+      height:18px;
+      stroke:currentColor;
+      fill:none;
+      stroke-width:1.8;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+    .cap-card:hover{
+      background:#FFFFFF;
+      border-color:#D9E4FF;
+      transform:translateY(-2px);
+      box-shadow:0 14px 32px rgba(15,23,42,.10);
+    }
+    .cap-card.active{
+      border-color:rgba(37,99,235,.30);
+      box-shadow:0 14px 32px rgba(37,99,235,.12), 0 10px 28px rgba(15,23,42,.08);
+    }
+    .cap-card.active .cap-icon{color:#1D4ED8}
+    .cap-name{
+      margin:0;
+      font-size:14px;
+      font-weight:800;
+      color:#0F172A;
+      letter-spacing:.2px;
+    }
+    .cap-desc{
+      margin:6px 0 0;
+      font-size:12px;
+      color:#64748B;
+      line-height:1.5;
+    }
+
+    /* 小屏时仍保持 PC（不切换手机样式） */
+    @media (max-width: 980px){
+      :root{--side-w:240px}
+      .bubble{max-width:76%}
+      .ai-card{max-width:90%}
+      .cap-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" aria-label="AI Workspace">
+        <span class="logo" aria-hidden="true"></span>
+        <span>AI Workspace</span>
+      </div>
+
+      <nav class="tabs" aria-label="顶部导航">
+        <a class="tab active" href="index.html">工作台</a>
+        <a class="tab" href="assets.html">成果中心</a>
+        <a class="tab" href="apps.html">应用中心</a>
+      </nav>
+
+      <div class="right">
+        <div class="pill" aria-label="当前状态">
+          <span style="width:8px;height:8px;border-radius:999px;background:#22C55E;display:inline-block"></span>
+          <span>在线</span>
+        </div>
+        <div class="avatar" title="用户头像" aria-label="用户头像">李</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="左侧栏">
+      <div class="side-section">
+        <button class="navitem active" type="button">
+          <span class="dot" aria-hidden="true"></span>
+          <span>工作台首页</span>
+        </button>
+        <a class="navitem" href="assets.html">
+          <span class="dot" aria-hidden="true"></span>
+          <span>成果中心</span>
+        </a>
+      </div>
+
+      <div class="side-title">对话历史</div>
+      <div class="subgroup" role="group" aria-label="对话历史分组">
+        <div class="subhead">
+          <span>今天</span>
+          <span class="badge">3</span>
+        </div>
+        <div class="sublist">
+          <button class="subitem active" type="button">
+            <span>整理待办与优先级</span>
+          </button>
+          <button class="subitem" type="button">
+            <span>生成周报草稿</span>
+          </button>
+          <button class="subitem" type="button">
+            <span>汇总需求变更</span>
+          </button>
+        </div>
+
+        <div class="subhead" style="border-top:1px solid var(--line)">
+          <span>昨天</span>
+          <span class="badge">2</span>
+        </div>
+        <div class="sublist">
+          <button class="subitem" type="button">
+            <span>会议纪要结构化</span>
+          </button>
+          <button class="subitem" type="button">
+            <span>项目里程碑梳理</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" aria-label="中间内容区">
+      <div class="content" id="content">
+        <section class="hero" aria-label="欢迎语">
+          <h1 class="title">下午好，李明</h1>
+          <p class="subtitle">有什么需要处理的任务？</p>
+        </section>
+
+        <section class="home" aria-label="工作台首页">
+          <div class="session-view" id="sessionView" aria-label="历史会话内容" style="display:none">
+            <div class="session-thread" id="sessionThread"></div>
+          </div>
+          <div class="home-input" aria-label="大输入框">
+            <textarea class="home-textarea" id="homeInput" placeholder="输入你要处理的任务，例如：整理今天的待办并按优先级输出"></textarea>
+            <button class="home-send" type="button" id="btnSend">发送</button>
+            <div class="home-meta" aria-label="输入框下方信息">
+              <div class="home-tools" aria-label="快捷工具">
+                <button class="toolbtn icon" type="button" id="btnUpload" aria-label="上传">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.5V16a5 5 0 0 1-5 5H7a5 5 0 0 1 0-10h10a3.5 3.5 0 0 1 0 7H9a2 2 0 0 1 0-4h8"/></svg>
+                </button>
+                <button class="modelbtn" type="button" id="btnModel">模型：GPT-4o ▾</button>
+              </div>
+            </div>
+            <div class="home-picked" id="homePicked" aria-label="已选内容" style="display:none"></div>
+          </div>
+
+          <div class="caps" aria-label="常用能力">
+            <p class="caps-title">常用能力</p>
+            <div class="cap-grid">
+              <button class="cap-card" type="button" data-cap="文档摘要">
+                <span class="cap-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M8 13h8"/><path d="M8 17h6"/></svg>
+                </span>
+                <p class="cap-name">文档摘要</p>
+                <p class="cap-desc">快速提炼要点与结论</p>
+              </button>
+              <button class="cap-card" type="button" data-cap="PPT生成">
+                <span class="cap-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M4 4h16v10H4z"/><path d="M12 14v7"/><path d="M7 21h10"/><path d="M8 8h4"/><path d="M8 11h6"/></svg>
+                </span>
+                <p class="cap-name">PPT生成</p>
+                <p class="cap-desc">按大纲生成演示内容</p>
+              </button>
+              <button class="cap-card" type="button" data-cap="搜索整合">
+                <span class="cap-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                </span>
+                <p class="cap-name">搜索整合</p>
+                <p class="cap-desc">汇总信息并结构化输出</p>
+              </button>
+              <button class="cap-card" type="button" data-cap="图片生成">
+                <span class="cap-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 11l2 2 4-4 5 5"/><circle cx="9" cy="9" r="1"/></svg>
+                </span>
+                <p class="cap-name">图片生成</p>
+                <p class="cap-desc">生成所需图片素材</p>
+              </button>
+              <button class="cap-card" type="button" data-cap="更多">
+                <span class="cap-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                </span>
+                <p class="cap-name">更多</p>
+                <p class="cap-desc">查看全部能力入口</p>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      function toast(text) {
+        var t = document.createElement('div');
+        t.style.position = 'fixed';
+        t.style.right = '16px';
+        t.style.bottom = '16px';
+        t.style.zIndex = '999';
+        t.style.background = '#FFFFFF';
+        t.style.border = '1px solid #E6EBF3';
+        t.style.boxShadow = '0 10px 30px rgba(15,23,42,.10)';
+        t.style.borderRadius = '14px';
+        t.style.padding = '10px 12px';
+        t.style.color = '#334155';
+        t.style.fontSize = '13px';
+        t.textContent = text;
+        document.body.appendChild(t);
+        setTimeout(function(){ t.style.opacity = '0'; t.style.transition = 'opacity .18s ease'; }, 1200);
+        setTimeout(function(){ if(t && t.parentNode) t.parentNode.removeChild(t); }, 1500);
+      }
+
+      var MODEL_KEY = 'ai_workspace_model';
+      var MODEL_LIST = ['GPT-4o', 'Claude Sonnet', 'Gemini', 'DeepSeek'];
+
+      function getModel() {
+        var v = '';
+        try { v = localStorage.getItem(MODEL_KEY) || ''; } catch (e) {}
+        if (MODEL_LIST.indexOf(v) === -1) v = 'GPT-4o';
+        return v;
+      }
+      function setModel(v) {
+        if (MODEL_LIST.indexOf(v) === -1) return;
+        try { localStorage.setItem(MODEL_KEY, v); } catch (e) {}
+      }
+      var currentAbility = '';
+
+      function setConfigButtonText(btn) {
+        if (!btn) return;
+        if (currentAbility) btn.textContent = '能力：' + currentAbility + ' ▾';
+        else btn.textContent = '模型：' + getModel() + ' ▾';
+      }
+      function closeModelMenu() {
+        var m = document.getElementById('modelMenu');
+        if (m && m.parentNode) m.parentNode.removeChild(m);
+      }
+      function openModelMenu(btn) {
+        closeModelMenu();
+        var rect = btn.getBoundingClientRect();
+        var m = document.createElement('div');
+        m.className = 'dropdown-menu';
+        m.id = 'modelMenu';
+
+        var current = getModel();
+        var items = currentAbility ? [currentAbility].concat(MODEL_LIST) : MODEL_LIST.slice();
+        for (var i = 0; i < items.length; i++) {
+          (function (name) {
+            var item = document.createElement('button');
+            item.type = 'button';
+            var isAbility = currentAbility && name === currentAbility;
+            var isActive = isAbility ? true : (name === current && !currentAbility);
+            item.className = 'dropdown-item' + (isActive ? ' active' : '');
+            item.innerHTML =
+              '<span>' + name + '</span>' +
+              '<span class="dropdown-check">' + (isActive ? '✓' : '') + '</span>';
+            item.addEventListener('click', function (e) {
+              e.stopPropagation();
+              if (currentAbility && name === currentAbility) {
+                setConfigButtonText(btn);
+                closeModelMenu();
+                return;
+              }
+              currentAbility = '';
+              setModel(name);
+              setConfigButtonText(btn);
+              closeModelMenu();
+              toast('已切换：' + name);
+            });
+            m.appendChild(item);
+          })(items[i]);
+        }
+
+        document.body.appendChild(m);
+        var left = Math.min(rect.left, window.innerWidth - m.offsetWidth - 12);
+        var top = rect.bottom + 8;
+        if (top + m.offsetHeight + 12 > window.innerHeight) top = rect.top - m.offsetHeight - 8;
+        m.style.left = Math.max(12, left) + 'px';
+        m.style.top = Math.max(12, top) + 'px';
+
+        setTimeout(function () {
+          function onDocDown(e) {
+            if (e.target === btn) return;
+            if (m.contains(e.target)) return;
+            closeModelMenu();
+            document.removeEventListener('mousedown', onDocDown, true);
+          }
+          document.addEventListener('mousedown', onDocDown, true);
+        }, 0);
+      }
+
+      var homeInput = document.getElementById('homeInput');
+      if (homeInput) homeInput.focus();
+
+      var btnUpload = document.getElementById('btnUpload');
+      var picked = document.getElementById('homePicked');
+
+      var fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.multiple = true;
+      fileInput.style.display = 'none';
+      document.body.appendChild(fileInput);
+
+      var imageInput = document.createElement('input');
+      imageInput.type = 'file';
+      imageInput.accept = 'image/*';
+      imageInput.multiple = true;
+      imageInput.style.display = 'none';
+      document.body.appendChild(imageInput);
+
+      function renderPicked(files, images) {
+        if (!picked) return;
+        picked.innerHTML = '';
+
+        function addCard(name, kind) {
+          var card = document.createElement('div');
+          card.className = 'pick';
+          var ic = document.createElement('span');
+          ic.className = 'pick-ic';
+          ic.innerHTML = kind === 'image'
+            ? '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 11l2 2 4-4 5 5"/><circle cx="9" cy="9" r="1"/></svg>'
+            : '<svg viewBox="0 0 24 24"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></svg>';
+          var nm = document.createElement('div');
+          nm.className = 'pick-name';
+          nm.textContent = name;
+          card.appendChild(ic);
+          card.appendChild(nm);
+          picked.appendChild(card);
+        }
+
+        for (var i = 0; i < files.length; i++) addCard(files[i].name, 'file');
+        for (var j = 0; j < images.length; j++) addCard(images[j].name, 'image');
+
+        var total = files.length + images.length;
+        picked.style.display = total ? 'flex' : 'none';
+      }
+
+      var pickedFiles = [];
+      var pickedImages = [];
+      function updatePicked() { renderPicked(pickedFiles, pickedImages); }
+
+      function closeUploadMenu() {
+        var m = document.getElementById('uploadMenu');
+        if (m && m.parentNode) m.parentNode.removeChild(m);
+      }
+      function openUploadMenu(btn) {
+        closeUploadMenu();
+        var rect = btn.getBoundingClientRect();
+        var m = document.createElement('div');
+        m.className = 'dropdown-menu';
+        m.id = 'uploadMenu';
+
+        function addItem(label, onClick) {
+          var item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'dropdown-item';
+          item.innerHTML = '<span>' + label + '</span><span class="dropdown-check"></span>';
+          item.addEventListener('click', function (e) {
+            e.stopPropagation();
+            closeUploadMenu();
+            onClick();
+          });
+          m.appendChild(item);
+        }
+
+        addItem('上传文件', function(){ fileInput.click(); });
+        addItem('上传图片', function(){ imageInput.click(); });
+
+        document.body.appendChild(m);
+        var left = Math.min(rect.left, window.innerWidth - m.offsetWidth - 12);
+        var top = rect.bottom + 8;
+        if (top + m.offsetHeight + 12 > window.innerHeight) top = rect.top - m.offsetHeight - 8;
+        m.style.left = Math.max(12, left) + 'px';
+        m.style.top = Math.max(12, top) + 'px';
+
+        setTimeout(function () {
+          function onDocDown(e) {
+            if (e.target === btn) return;
+            if (m.contains(e.target)) return;
+            closeUploadMenu();
+            document.removeEventListener('mousedown', onDocDown, true);
+          }
+          document.addEventListener('mousedown', onDocDown, true);
+        }, 0);
+      }
+
+      if (btnUpload) btnUpload.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var exists = document.getElementById('uploadMenu');
+        if (exists) { closeUploadMenu(); return; }
+        openUploadMenu(btnUpload);
+      });
+
+      fileInput.addEventListener('change', function () {
+        pickedFiles = Array.prototype.slice.call(fileInput.files || []);
+        updatePicked();
+        if (pickedFiles.length) toast('已选择附件：' + pickedFiles.length + ' 个');
+      });
+      imageInput.addEventListener('change', function () {
+        pickedImages = Array.prototype.slice.call(imageInput.files || []);
+        updatePicked();
+        if (pickedImages.length) toast('已选择图片：' + pickedImages.length + ' 张');
+      });
+
+      var btnModel = document.getElementById('btnModel');
+      if (btnModel) {
+        setConfigButtonText(btnModel);
+        btnModel.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var exists = document.getElementById('modelMenu');
+          if (exists) { closeModelMenu(); return; }
+          openModelMenu(btnModel);
+        });
+      }
+
+      var btnSend = document.getElementById('btnSend');
+      if (btnSend) btnSend.addEventListener('click', function () {
+        if (!homeInput) return;
+        var v = (homeInput.value || '').trim();
+        if (!v) { toast('请输入任务内容'); homeInput.focus(); return; }
+        toast('已发送（原型占位）');
+        homeInput.value = '';
+        pickedFiles = [];
+        pickedImages = [];
+        fileInput.value = '';
+        imageInput.value = '';
+        updatePicked();
+        homeInput.focus();
+      });
+
+      function setAbility(name) {
+        currentAbility = name || '';
+        var cards = document.querySelectorAll('.cap-card');
+        for (var i = 0; i < cards.length; i++) {
+          var n = cards[i].getAttribute('data-cap') || '';
+          if (currentAbility && n === currentAbility) cards[i].classList.add('active');
+          else cards[i].classList.remove('active');
+        }
+        if (btnModel) setConfigButtonText(btnModel);
+      }
+
+      var sessions = {
+        '整理待办与优先级': {
+          subtitle: '已载入历史会话，可继续补充与执行',
+          user: '帮我把今天的待办按优先级整理一下，并给出下一步行动清单。',
+          ai: '已按“紧急度 × 影响范围”做了初步分层，并给出可执行的下一步行动清单。',
+          draft: '补充：今天必须完成的事项有哪些？',
+          ability: '',
+          model: 'GPT-4o'
+        },
+        '生成周报草稿': {
+          subtitle: '已载入历史会话，可继续补充与执行',
+          user: '基于本周进展，生成一份结构化周报草稿。',
+          ai: '已按“目标 / 进展 / 风险 / 下周计划”生成周报草稿，建议补齐关键数据与负责人后发送。',
+          draft: '补充：本周关键数据（上线项/完成率/阻塞）如下…',
+          ability: '文档摘要',
+          model: 'Claude Sonnet'
+        },
+        '汇总需求变更': {
+          subtitle: '已载入历史会话，可继续补充与执行',
+          user: '把最近的需求变更按模块汇总，并标注影响范围。',
+          ai: '已整理模块维度的变更点与影响范围，下一步可补齐负责人、截止时间与上线窗口。',
+          draft: '补充：变更点清单如下…',
+          ability: '搜索整合',
+          model: 'Gemini'
+        },
+        '会议纪要结构化': {
+          subtitle: '已载入历史会话，可继续补充与执行',
+          user: '将会议记录整理为决策/待办/风险三部分。',
+          ai: '已按“决策 / 待办 / 风险”结构化输出，并可继续补齐行动项与负责人。',
+          draft: '补充：参会人/日期/原始记录如下…',
+          ability: '文档摘要',
+          model: 'GPT-4o'
+        },
+        '项目里程碑梳理': {
+          subtitle: '已载入历史会话，可继续补充与执行',
+          user: '梳理本季度项目里程碑，并输出时间线与关键依赖。',
+          ai: '已按阶段目标与里程碑梳理时间线，并标注关键依赖与风险点。',
+          draft: '补充：关键依赖方与期望时间如下…',
+          ability: '',
+          model: 'DeepSeek'
+        }
+      };
+
+      var heroTitle = document.querySelector('.hero .title');
+      var heroSubtitle = document.querySelector('.hero .subtitle');
+      var home = document.querySelector('.home');
+      var sessionView = document.getElementById('sessionView');
+      var sessionThread = document.getElementById('sessionThread');
+
+      function setActiveHistory(title) {
+        var items = document.querySelectorAll('.subitem');
+        for (var i = 0; i < items.length; i++) {
+          var t = (items[i].textContent || '').trim();
+          if (t === title) items[i].classList.add('active');
+          else items[i].classList.remove('active');
+        }
+      }
+
+      function openSession(title) {
+        var s = sessions[title];
+        if (!s) return;
+        setActiveHistory(title);
+        if (heroTitle) heroTitle.textContent = title;
+        if (heroSubtitle) heroSubtitle.textContent = s.subtitle;
+        if (homeInput) homeInput.value = s.draft || '';
+        if (s.model) setModel(s.model);
+        setAbility(s.ability || '');
+        if (home) home.classList.add('is-session');
+        if (sessionView) sessionView.style.display = 'block';
+        if (sessionThread) {
+          sessionThread.innerHTML = '';
+          var u = document.createElement('div');
+          u.className = 'row user';
+          u.innerHTML = '<div class="bubble"></div>';
+          u.querySelector('.bubble').textContent = s.user || '';
+          var a = document.createElement('div');
+          a.className = 'row ai';
+          a.innerHTML = '<div class="ai-bubble"></div>';
+          a.querySelector('.ai-bubble').textContent = s.ai || '';
+          sessionThread.appendChild(u);
+          sessionThread.appendChild(a);
+        }
+        if (homeInput) homeInput.placeholder = '继续输入新指令或补充信息...';
+        if (homeInput) homeInput.focus();
+      }
+
+      var historyBtns = document.querySelectorAll('.subitem');
+      for (var i = 0; i < historyBtns.length; i++) {
+        historyBtns[i].addEventListener('click', function () {
+          var title = (this.textContent || '').trim();
+          openSession(title);
+        });
+      }
+
+      var caps = document.querySelectorAll('.cap-card');
+      for (var i = 0; i < caps.length; i++) {
+        caps[i].addEventListener('click', function () {
+          var name = this.getAttribute('data-cap') || '能力';
+          setAbility(name);
+          toast('已选择能力：' + name);
+          if (homeInput) homeInput.focus();
+        });
+      }
+
+      var avatar = document.querySelector('.avatar');
+      function closeUserMenu() {
+        var m = document.getElementById('userMenu');
+        if (m && m.parentNode) m.parentNode.removeChild(m);
+      }
+      function openUserMenu(btn) {
+        closeUserMenu();
+        var rect = btn.getBoundingClientRect();
+        var m = document.createElement('div');
+        m.className = 'dropdown-menu';
+        m.id = 'userMenu';
+        m.style.minWidth = '220px';
+
+        function addInfo(text) {
+          var item = document.createElement('div');
+          item.className = 'dropdown-item';
+          item.style.cursor = 'default';
+          item.style.borderColor = 'transparent';
+          item.style.background = 'transparent';
+          item.innerHTML = '<span style="color:#64748B">' + text + '</span><span></span>';
+          m.appendChild(item);
+        }
+        function addItem(text) {
+          var item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'dropdown-item';
+          item.innerHTML = '<span>' + text + '</span><span></span>';
+          item.addEventListener('click', function (e) {
+            e.stopPropagation();
+            closeUserMenu();
+            toast(text + '（原型占位）');
+          });
+          m.appendChild(item);
+        }
+
+        addInfo('当前账号：李明');
+        addInfo('所属组织：市场部');
+        var sep = document.createElement('div');
+        sep.style.height = '1px';
+        sep.style.background = '#EEF2FF';
+        sep.style.margin = '6px 8px';
+        m.appendChild(sep);
+        addItem('个人设置');
+        addItem('帮助与反馈');
+        addItem('退出登录');
+
+        document.body.appendChild(m);
+        var left = rect.right - m.offsetWidth;
+        var top = rect.bottom + 8;
+        if (top + m.offsetHeight + 12 > window.innerHeight) top = rect.top - m.offsetHeight - 8;
+        m.style.left = Math.max(12, left) + 'px';
+        m.style.top = Math.max(12, top) + 'px';
+
+        setTimeout(function () {
+          function onDocDown(e) {
+            if (e.target === btn) return;
+            if (m.contains(e.target)) return;
+            closeUserMenu();
+            document.removeEventListener('mousedown', onDocDown, true);
+          }
+          document.addEventListener('mousedown', onDocDown, true);
+        }, 0);
+      }
+      if (avatar) avatar.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var exists = document.getElementById('userMenu');
+        if (exists) { closeUserMenu(); return; }
+        openUserMenu(avatar);
+      });
+    })();
+  </script>
+</body>
+</html>

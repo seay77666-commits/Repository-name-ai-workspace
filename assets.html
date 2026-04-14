@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Workspace 智能工作台</title>
+  <style>
+    :root{
+      --bg:#F6F8FC;
+      --card:#FFFFFF;
+      --text:#0F172A;
+      --muted:#64748B;
+      --line:#E6EBF3;
+      --soft:#F1F5FF;
+      --primary:#2563EB;
+      --primary-2:#1D4ED8;
+      --shadow:0 8px 24px rgba(15,23,42,.08);
+      --shadow-sm:0 4px 14px rgba(15,23,42,.08);
+      --radius:14px;
+      --radius-sm:12px;
+      --nav-h:56px;
+      --side-w:260px;
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      background:var(--bg);
+    }
+
+    /* 顶部导航 */
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      height:var(--nav-h);
+      background:rgba(255,255,255,.86);
+      border-bottom:1px solid var(--line);
+      backdrop-filter:saturate(140%) blur(10px);
+    }
+    .topbar-inner{
+      height:100%;
+      display:flex;
+      align-items:center;
+      gap:18px;
+      padding:0 18px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      min-width:240px;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .logo{
+      width:26px; height:26px; border-radius:8px;
+      background:linear-gradient(135deg, rgba(37,99,235,.14), rgba(37,99,235,.06));
+      border:1px solid rgba(37,99,235,.22);
+      position:relative;
+    }
+    .logo:before{
+      content:"";
+      position:absolute; inset:6px;
+      border-radius:6px;
+      border:1px solid rgba(37,99,235,.35);
+      background:rgba(37,99,235,.06);
+    }
+    .tabs{
+      display:flex; align-items:center; gap:6px;
+      flex:1;
+    }
+    .tab{
+      height:34px;
+      padding:0 12px;
+      border-radius:10px;
+      border:1px solid transparent;
+      color:var(--muted);
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:14px;
+      cursor:pointer;
+      user-select:none;
+      text-decoration:none;
+    }
+    .tab:hover{background:#fff; border-color:var(--line); color:#334155}
+    .tab.active{
+      background:var(--soft);
+      border-color:rgba(37,99,235,.18);
+      color:#1E40AF;
+      font-weight:600;
+    }
+    .right{
+      display:flex; align-items:center; gap:10px;
+    }
+    .pill{
+      height:34px;
+      padding:0 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--muted);
+      display:flex; align-items:center; gap:8px;
+      font-size:13px;
+    }
+    .avatar{
+      width:34px; height:34px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg,#fff,#F3F6FF);
+      display:grid; place-items:center;
+      color:#334155;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow:0 2px 8px rgba(15,23,42,.06);
+    }
+
+    /* 主布局 */
+    .layout{
+      height:calc(100vh - var(--nav-h));
+      display:flex;
+      overflow:hidden;
+    }
+
+    /* 左侧栏 */
+    .sidebar{
+      width:var(--side-w);
+      background:#fff;
+      border-right:1px solid var(--line);
+      padding:14px 12px;
+      overflow:auto;
+    }
+    .side-section{margin:8px 0 14px}
+    .side-title{
+      margin:10px 10px 8px;
+      font-size:12px;
+      color:#94A3B8;
+      letter-spacing:.6px;
+      text-transform:none;
+    }
+    .navlink{
+      width:100%;
+      display:flex; align-items:center; gap:10px;
+      padding:10px 10px;
+      border-radius:12px;
+      color:#334155;
+      border:1px solid transparent;
+      background:transparent;
+      cursor:pointer;
+      font-size:14px;
+      text-align:left;
+      text-decoration:none;
+    }
+    .navlink:hover{background:#F8FAFF; border-color:var(--line)}
+    .navlink.active{
+      background:var(--soft);
+      border-color:rgba(37,99,235,.18);
+      color:#1E40AF;
+      font-weight:600;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:999px;
+      background:#CBD5E1;
+      flex:0 0 auto;
+    }
+    .navlink.active .dot{background:rgba(37,99,235,.75)}
+
+    .subgroup{
+      border:1px solid var(--line);
+      border-radius:var(--radius-sm);
+      background:#fff;
+      overflow:hidden;
+      box-shadow:0 2px 10px rgba(15,23,42,.04);
+      opacity:.78;
+    }
+    .subhead{
+      padding:10px 12px;
+      font-size:13px;
+      color:#475569;
+      background:#F8FAFF;
+      border-bottom:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .sublist{padding:6px}
+    .subitem{
+      width:100%;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      padding:9px 10px;
+      border-radius:10px;
+      border:1px solid transparent;
+      background:transparent;
+      cursor:pointer;
+      color:#334155;
+      font-size:13px;
+      text-align:left;
+    }
+    .subitem:hover{background:#F6F9FF; border-color:#DFE8FF}
+    .badge{
+      font-size:12px;
+      color:#64748B;
+      background:#F1F5F9;
+      border:1px solid #E2E8F0;
+      padding:2px 8px;
+      border-radius:999px;
+    }
+
+    /* 中间内容区 */
+    .main{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+    .content{
+      flex:1;
+      overflow:auto;
+      padding:18px 22px;
+    }
+    .page{
+      max-width:1100px;
+      margin:0 auto;
+    }
+
+    .pagehead{
+      background:linear-gradient(180deg, rgba(37,99,235,.10), rgba(37,99,235,0));
+      border:1px solid rgba(37,99,235,.16);
+      border-radius:18px;
+      padding:18px 18px;
+      box-shadow:0 10px 30px rgba(37,99,235,.06);
+    }
+    .pagehead h1{
+      margin:0;
+      font-size:22px;
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+    .pagehead p{
+      margin:10px 0 0;
+      color:#7C8AA3;
+      font-size:14px;
+    }
+
+    .filters{
+      margin-top:14px;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      box-shadow:0 10px 28px rgba(15,23,42,.08);
+      padding:14px 14px;
+    }
+    .filters:focus-within{
+      border-color:rgba(37,99,235,.30);
+      box-shadow:0 12px 34px rgba(37,99,235,.12), 0 10px 28px rgba(15,23,42,.06);
+    }
+    .searchrow{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .search{
+      flex:1;
+      min-width:260px;
+      height:40px;
+      border-radius:14px;
+      border:1px solid #EEF2FF;
+      background:#FBFCFF;
+      padding:0 12px;
+      outline:none;
+      font-size:14px;
+      color:#0F172A;
+      font-family:var(--font);
+    }
+    .search:focus{border-color:rgba(37,99,235,.30); background:#fff}
+    .seg{
+      display:inline-flex;
+      background:#F8FAFF;
+      border:1px solid #E2E8F0;
+      border-radius:14px;
+      padding:4px;
+      gap:4px;
+      flex-wrap:wrap;
+    }
+    .segbtn{
+      height:32px;
+      padding:0 12px;
+      border-radius:12px;
+      border:1px solid transparent;
+      background:transparent;
+      color:#334155;
+      cursor:pointer;
+      font-size:13px;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .segbtn:hover{background:#FFFFFF; border-color:#DFE8FF}
+    .segbtn.active{
+      background:rgba(37,99,235,.10);
+      border-color:rgba(37,99,235,.20);
+      color:#1E40AF;
+      font-weight:800;
+    }
+    .select{
+      height:36px;
+      padding:0 10px;
+      border-radius:12px;
+      border:1px solid #E2E8F0;
+      background:#fff;
+      color:#334155;
+      font-size:13px;
+      outline:none;
+      cursor:pointer;
+    }
+
+    .list{
+      margin-top:14px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .card{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      box-shadow:0 10px 28px rgba(15,23,42,.08);
+      padding:14px 14px;
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+    }
+    .card:hover{border-color:#D9E4FF}
+    .card-main{flex:1; min-width:0}
+    .card-top{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .card-title{
+      margin:0;
+      font-size:15px;
+      font-weight:900;
+      color:#0F172A;
+      letter-spacing:.2px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .meta{
+      margin-top:8px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      color:#64748B;
+      font-size:12px;
+    }
+    .tag{
+      height:24px;
+      padding:0 10px;
+      border-radius:999px;
+      border:1px solid #E2E8F0;
+      background:#F8FAFF;
+      color:#334155;
+      display:inline-flex;
+      align-items:center;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .tag.type-text{background:rgba(37,99,235,.10); border-color:rgba(37,99,235,.20); color:#1E40AF}
+    .tag.type-image{background:rgba(14,165,233,.10); border-color:rgba(14,165,233,.20); color:#0369A1}
+    .tag.type-file{background:rgba(16,185,129,.10); border-color:rgba(16,185,129,.20); color:#047857}
+    .summary{
+      margin:10px 0 0;
+      color:#475569;
+      font-size:13px;
+      line-height:1.6;
+      display:-webkit-box;
+      -webkit-line-clamp:1;
+      -webkit-box-orient:vertical;
+      overflow:hidden;
+    }
+    .btn{
+      height:34px;
+      padding:0 12px;
+      border-radius:12px;
+      border:0;
+      background:linear-gradient(180deg, rgba(37,99,235,.98), rgba(37,99,235,.90));
+      color:#fff;
+      cursor:pointer;
+      font-weight:800;
+      letter-spacing:.2px;
+      user-select:none;
+      white-space:nowrap;
+      flex:0 0 auto;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .btn:hover{background:linear-gradient(180deg, rgba(29,78,216,.98), rgba(29,78,216,.90))}
+
+    .empty{
+      background:#fff;
+      border:1px dashed #D9E4FF;
+      border-radius:16px;
+      padding:18px 14px;
+      color:#64748B;
+      font-size:13px;
+      text-align:center;
+    }
+
+    @media (max-width: 980px){
+      :root{--side-w:240px}
+      .page{max-width:980px}
+      .card-title{white-space:normal}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" aria-label="AI Workspace">
+        <span class="logo" aria-hidden="true"></span>
+        <span>AI Workspace</span>
+      </div>
+
+      <nav class="tabs" aria-label="顶部导航">
+        <a class="tab" href="index.html">工作台</a>
+        <a class="tab active" href="assets.html">成果中心</a>
+        <a class="tab" href="apps.html">应用中心</a>
+      </nav>
+
+      <div class="right">
+        <div class="pill" aria-label="当前状态">
+          <span style="width:8px;height:8px;border-radius:999px;background:#22C55E;display:inline-block"></span>
+          <span>在线</span>
+        </div>
+        <div class="avatar" title="用户头像" aria-label="用户头像">李</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="左侧栏">
+      <div class="side-section">
+        <a class="navlink" href="index.html">
+          <span class="dot" aria-hidden="true"></span>
+          <span>工作台首页</span>
+        </a>
+        <a class="navlink active" href="assets.html">
+          <span class="dot" aria-hidden="true"></span>
+          <span>成果中心</span>
+        </a>
+      </div>
+
+      <div class="side-title">对话历史</div>
+      <div class="subgroup" role="group" aria-label="对话历史分组">
+        <div class="subhead">
+          <span>今天</span>
+          <span class="badge">3</span>
+        </div>
+        <div class="sublist">
+          <button class="subitem" type="button"><span>整理待办与优先级</span></button>
+          <button class="subitem" type="button"><span>生成周报草稿</span></button>
+          <button class="subitem" type="button"><span>汇总需求变更</span></button>
+        </div>
+
+        <div class="subhead" style="border-top:1px solid var(--line)">
+          <span>昨天</span>
+          <span class="badge">2</span>
+        </div>
+        <div class="sublist">
+          <button class="subitem" type="button"><span>会议纪要结构化</span></button>
+          <button class="subitem" type="button"><span>项目里程碑梳理</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" aria-label="中间内容区">
+      <div class="content">
+        <div class="page">
+          <section class="pagehead" aria-label="页面标题区">
+            <h1>成果中心</h1>
+            <p>统一查看与管理 AI 生成内容</p>
+          </section>
+
+          <section class="filters" aria-label="搜索与筛选区">
+            <div class="searchrow">
+              <input class="search" id="q" placeholder="搜索标题、关键词或内容..." />
+              <div class="seg" role="tablist" aria-label="类型筛选">
+                <button class="segbtn active" type="button" data-type="全部">全部</button>
+                <button class="segbtn" type="button" data-type="文本">文本</button>
+                <button class="segbtn" type="button" data-type="图片">图片</button>
+                <button class="segbtn" type="button" data-type="文件">文件</button>
+              </div>
+              <select class="select" id="model" aria-label="模型筛选">
+                <option value="全部">模型：全部</option>
+                <option value="GPT-4o">GPT-4o</option>
+                <option value="Claude Sonnet">Claude Sonnet</option>
+                <option value="Gemini">Gemini</option>
+                <option value="DeepSeek">DeepSeek</option>
+              </select>
+              <select class="select" id="time" aria-label="时间筛选">
+                <option value="全部">时间：全部</option>
+                <option value="今天">今天</option>
+                <option value="最近7天">最近7天</option>
+                <option value="本月">本月</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="list" id="list" aria-label="成果列表区">
+            <article class="card" data-id="a1" data-type="文本" data-model="GPT-4o" data-time="本月" data-app="发布会筹备" data-text="Q3新品发布会策划方案 文本 GPT-4o 发布会 策划 大纲">
+              <div class="card-main">
+                <div class="card-top">
+                  <h3 class="card-title">Q3新品发布会策划方案</h3>
+                </div>
+                <div class="meta">
+                  <span class="tag type-text">文本</span>
+                  <span class="tag">模型：GPT-4o</span>
+                  <span class="tag">时间：2026-04-13 14:10</span>
+                  <span class="tag">任务：发布会筹备</span>
+                </div>
+                <p class="summary">包含议程结构、核心卖点与传播节奏建议，便于快速推进对外版本。</p>
+              </div>
+              <a class="btn" href="asset-detail.html?id=a1">查看详情</a>
+            </article>
+
+            <article class="card" data-id="a2" data-type="图片" data-model="GPT-4o" data-time="最近7天" data-app="营销物料" data-text="海报视觉初稿 图片 GPT-4o 海报 视觉 初稿">
+              <div class="card-main">
+                <div class="card-top">
+                  <h3 class="card-title">海报视觉初稿</h3>
+                </div>
+                <div class="meta">
+                  <span class="tag type-image">图片</span>
+                  <span class="tag">模型：GPT-4o</span>
+                  <span class="tag">时间：2026-04-10 19:42</span>
+                  <span class="tag">应用：营销物料</span>
+                </div>
+                <p class="summary">统一主视觉方向与文案层级，可用于后续细化与适配多尺寸。</p>
+              </div>
+              <a class="btn" href="asset-detail.html?id=a2">查看详情</a>
+            </article>
+
+            <article class="card" data-id="a3" data-type="文本" data-model="Claude Sonnet" data-time="今天" data-app="例行汇报" data-text="周报总结 文本 Claude Sonnet 周报 总结 进展 风险">
+              <div class="card-main">
+                <div class="card-top">
+                  <h3 class="card-title">周报总结</h3>
+                </div>
+                <div class="meta">
+                  <span class="tag type-text">文本</span>
+                  <span class="tag">模型：Claude Sonnet</span>
+                  <span class="tag">时间：2026-04-13 09:18</span>
+                  <span class="tag">任务：例行汇报</span>
+                </div>
+                <p class="summary">按目标/进展/问题/下周计划结构化汇总，便于直接发送与复用。</p>
+              </div>
+              <a class="btn" href="asset-detail.html?id=a3">查看详情</a>
+            </article>
+
+            <article class="card" data-id="a4" data-type="文件" data-model="Gemini" data-time="最近7天" data-app="研究分析" data-text="客户调研摘要 文件 Gemini 调研 摘要 结论 建议">
+              <div class="card-main">
+                <div class="card-top">
+                  <h3 class="card-title">客户调研摘要</h3>
+                </div>
+                <div class="meta">
+                  <span class="tag type-file">文件</span>
+                  <span class="tag">模型：Gemini</span>
+                  <span class="tag">时间：2026-04-08 16:05</span>
+                  <span class="tag">应用：研究分析</span>
+                </div>
+                <p class="summary">沉淀关键需求、痛点与优先级建议，并标注可直接转需求的条目。</p>
+              </div>
+              <a class="btn" href="asset-detail.html?id=a4">查看详情</a>
+            </article>
+
+            <article class="card" data-id="a5" data-type="文本" data-model="DeepSeek" data-time="本月" data-app="版本发布" data-text="接口变更影响评估 文本 DeepSeek 接口 变更 影响 评估 风险">
+              <div class="card-main">
+                <div class="card-top">
+                  <h3 class="card-title">接口变更影响评估</h3>
+                </div>
+                <div class="meta">
+                  <span class="tag type-text">文本</span>
+                  <span class="tag">模型：DeepSeek</span>
+                  <span class="tag">时间：2026-04-02 11:26</span>
+                  <span class="tag">任务：版本发布</span>
+                </div>
+                <p class="summary">列出影响范围、回滚策略与沟通清单，适合用于跨团队同步。</p>
+              </div>
+              <a class="btn" href="asset-detail.html?id=a5">查看详情</a>
+            </article>
+
+            <article class="card" data-id="a6" data-type="文件" data-model="GPT-4o" data-time="今天" data-app="法务协同" data-text="合同要点提取 文件 GPT-4o 合同 要点 风险 条款">
+              <div class="card-main">
+                <div class="card-top">
+                  <h3 class="card-title">合同要点提取</h3>
+                </div>
+                <div class="meta">
+                  <span class="tag type-file">文件</span>
+                  <span class="tag">模型：GPT-4o</span>
+                  <span class="tag">时间：2026-04-13 13:02</span>
+                  <span class="tag">应用：法务协同</span>
+                </div>
+                <p class="summary">提取关键条款、付款节点与风险提示，便于快速复核与留痕。</p>
+              </div>
+              <a class="btn" href="asset-detail.html?id=a6">查看详情</a>
+            </article>
+
+            <div class="empty" id="empty" style="display:none">未找到匹配的成果</div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var q = document.getElementById('q');
+      var model = document.getElementById('model');
+      var time = document.getElementById('time');
+      var list = document.getElementById('list');
+      var empty = document.getElementById('empty');
+      var type = '全部';
+
+      function norm(s){ return (s || '').toLowerCase(); }
+      function matchCard(card) {
+        var t = card.getAttribute('data-type') || '';
+        var m = card.getAttribute('data-model') || '';
+        var tm = card.getAttribute('data-time') || '';
+        var text = card.getAttribute('data-text') || '';
+
+        if (type !== '全部' && t !== type) return false;
+        if ((model.value || '全部') !== '全部' && m !== model.value) return false;
+        if ((time.value || '全部') !== '全部' && tm !== time.value) return false;
+
+        var kw = norm(q.value);
+        if (!kw) return true;
+        return norm(text).indexOf(kw) !== -1;
+      }
+
+      function apply() {
+        var cards = list.querySelectorAll('.card');
+        var shown = 0;
+        for (var i = 0; i < cards.length; i++) {
+          var ok = matchCard(cards[i]);
+          cards[i].style.display = ok ? 'flex' : 'none';
+          if (ok) shown++;
+        }
+        empty.style.display = shown === 0 ? 'block' : 'none';
+      }
+
+      var segbtns = document.querySelectorAll('.segbtn');
+      for (var i = 0; i < segbtns.length; i++) {
+        segbtns[i].addEventListener('click', function () {
+          for (var j = 0; j < segbtns.length; j++) segbtns[j].classList.remove('active');
+          this.classList.add('active');
+          type = this.getAttribute('data-type') || '全部';
+          apply();
+        });
+      }
+
+      q.addEventListener('input', apply);
+      model.addEventListener('change', apply);
+      time.addEventListener('change', apply);
+      apply();
+    })();
+  </script>
+</body>
+</html>
+

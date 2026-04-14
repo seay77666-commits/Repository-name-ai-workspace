@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Workspace 智能工作台</title>
+  <style>
+    :root{
+      --bg:#F6F8FC;
+      --card:#FFFFFF;
+      --text:#0F172A;
+      --muted:#64748B;
+      --line:#E6EBF3;
+      --soft:#F1F5FF;
+      --primary:#2563EB;
+      --primary-2:#1D4ED8;
+      --shadow:0 8px 24px rgba(15,23,42,.08);
+      --shadow-sm:0 4px 14px rgba(15,23,42,.08);
+      --radius:14px;
+      --radius-sm:12px;
+      --nav-h:56px;
+      --side-w:260px;
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      background:var(--bg);
+    }
+
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      height:var(--nav-h);
+      background:rgba(255,255,255,.86);
+      border-bottom:1px solid var(--line);
+      backdrop-filter:saturate(140%) blur(10px);
+    }
+    .topbar-inner{
+      height:100%;
+      display:flex;
+      align-items:center;
+      gap:18px;
+      padding:0 18px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      min-width:240px;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .logo{
+      width:26px; height:26px; border-radius:8px;
+      background:linear-gradient(135deg, rgba(37,99,235,.14), rgba(37,99,235,.06));
+      border:1px solid rgba(37,99,235,.22);
+      position:relative;
+    }
+    .logo:before{
+      content:"";
+      position:absolute; inset:6px;
+      border-radius:6px;
+      border:1px solid rgba(37,99,235,.35);
+      background:rgba(37,99,235,.06);
+    }
+    .tabs{
+      display:flex; align-items:center; gap:6px;
+      flex:1;
+    }
+    .tab{
+      height:34px;
+      padding:0 12px;
+      border-radius:10px;
+      border:1px solid transparent;
+      color:var(--muted);
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:14px;
+      cursor:pointer;
+      user-select:none;
+      text-decoration:none;
+    }
+    .tab:hover{background:#fff; border-color:var(--line); color:#334155}
+    .tab.active{
+      background:var(--soft);
+      border-color:rgba(37,99,235,.18);
+      color:#1E40AF;
+      font-weight:600;
+    }
+    .right{display:flex; align-items:center; gap:10px}
+    .pill{
+      height:34px;
+      padding:0 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--muted);
+      display:flex; align-items:center; gap:8px;
+      font-size:13px;
+    }
+    .avatar{
+      width:34px; height:34px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg,#fff,#F3F6FF);
+      display:grid; place-items:center;
+      color:#334155;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow:0 2px 8px rgba(15,23,42,.06);
+    }
+
+    .layout{
+      height:calc(100vh - var(--nav-h));
+      display:flex;
+      overflow:hidden;
+    }
+
+    .sidebar{
+      width:var(--side-w);
+      background:#fff;
+      border-right:1px solid var(--line);
+      padding:14px 12px;
+      overflow:auto;
+    }
+    .side-section{margin:8px 0 14px}
+    .navlink{
+      width:100%;
+      display:flex; align-items:center; gap:10px;
+      padding:10px 10px;
+      border-radius:12px;
+      color:#334155;
+      border:1px solid transparent;
+      background:transparent;
+      cursor:pointer;
+      font-size:14px;
+      text-align:left;
+      text-decoration:none;
+    }
+    .navlink:hover{background:#F8FAFF; border-color:var(--line)}
+    .navlink.active{
+      background:var(--soft);
+      border-color:rgba(37,99,235,.18);
+      color:#1E40AF;
+      font-weight:600;
+    }
+    .dot{width:10px; height:10px; border-radius:999px; background:#CBD5E1; flex:0 0 auto}
+    .navlink.active .dot{background:rgba(37,99,235,.75)}
+    .side-title{
+      margin:10px 10px 8px;
+      font-size:12px;
+      color:#94A3B8;
+      letter-spacing:.6px;
+      text-transform:none;
+    }
+    .subgroup{
+      border:1px solid var(--line);
+      border-radius:var(--radius-sm);
+      background:#fff;
+      overflow:hidden;
+      box-shadow:0 2px 10px rgba(15,23,42,.04);
+      opacity:.78;
+    }
+    .subhead{
+      padding:10px 12px;
+      font-size:13px;
+      color:#475569;
+      background:#F8FAFF;
+      border-bottom:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .sublist{padding:6px}
+    .subitem{
+      width:100%;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      padding:9px 10px;
+      border-radius:10px;
+      border:1px solid transparent;
+      background:transparent;
+      cursor:pointer;
+      color:#334155;
+      font-size:13px;
+      text-align:left;
+    }
+    .subitem:hover{background:#F6F9FF; border-color:#DFE8FF}
+    .badge{
+      font-size:12px;
+      color:#64748B;
+      background:#F1F5F9;
+      border:1px solid #E2E8F0;
+      padding:2px 8px;
+      border-radius:999px;
+    }
+
+    .main{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+    .content{
+      flex:1;
+      overflow:auto;
+      padding:18px 22px;
+    }
+    .page{
+      max-width:980px;
+      margin:0 auto;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .card{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      box-shadow:0 10px 28px rgba(15,23,42,.08);
+      padding:16px 16px;
+    }
+    .titlebar{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      justify-content:flex-start;
+      flex-wrap:wrap;
+    }
+    .backlink{
+      height:30px;
+      padding:0 10px;
+      border-radius:999px;
+      border:1px solid #E2E8F0;
+      background:#FFFFFF;
+      color:#334155;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      user-select:none;
+      white-space:nowrap;
+      font-size:13px;
+    }
+    .backlink:hover{background:#F8FAFF}
+    .title{
+      margin:0;
+      font-size:18px;
+      font-weight:900;
+      letter-spacing:.2px;
+      color:#0F172A;
+    }
+    .result{
+      margin-top:12px;
+    }
+    .result-text{
+      color:#334155;
+      font-size:13px;
+      line-height:1.8;
+      background:linear-gradient(180deg, #FBFCFF, #FFFFFF);
+      border:1px solid #EAF0FF;
+      border-radius:14px;
+      padding:14px 14px;
+      white-space:pre-wrap;
+    }
+    .result-image{
+      width:100%;
+      height:190px;
+      border-radius:14px;
+      border:1px solid rgba(230,235,243,.8);
+      background:#FFFFFF;
+      object-fit:cover;
+      display:block;
+      box-shadow:0 8px 20px rgba(15,23,42,.06);
+    }
+    .result-file{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:14px 14px;
+      border-radius:14px;
+      border:1px solid #EAF0FF;
+      background:#FFFFFF;
+      box-shadow:0 10px 28px rgba(15,23,42,.08);
+    }
+    .file-left{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+    }
+    .file-ic{
+      width:36px;
+      height:36px;
+      border-radius:12px;
+      border:1px solid #E2E8F0;
+      background:#F8FAFF;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#2563EB;
+      flex:0 0 auto;
+    }
+    .file-ic svg{
+      width:18px;
+      height:18px;
+      stroke:currentColor;
+      fill:none;
+      stroke-width:1.8;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+    .file-name{
+      font-size:14px;
+      font-weight:900;
+      color:#0F172A;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .file-meta{
+      font-size:12px;
+      color:#64748B;
+      margin-top:6px;
+      white-space:nowrap;
+    }
+
+    .thread{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .row{
+      display:flex;
+      gap:12px;
+      align-items:flex-end;
+    }
+    .row.user{justify-content:flex-end}
+    .row.ai{justify-content:flex-start}
+    .bubble{
+      max-width:76%;
+      background:linear-gradient(180deg, rgba(37,99,235,.10), rgba(37,99,235,.06));
+      border:1px solid rgba(37,99,235,.18);
+      color:#0B2A6B;
+      padding:12px 14px;
+      border-radius:18px;
+      border-bottom-right-radius:8px;
+      box-shadow:0 6px 18px rgba(37,99,235,.10);
+      font-size:14px;
+      line-height:1.6;
+      white-space:pre-wrap;
+    }
+    .ai-bubble{
+      max-width:86%;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:12px 14px;
+      box-shadow:0 10px 28px rgba(15,23,42,.10);
+      color:#0F172A;
+      font-size:14px;
+      line-height:1.7;
+      white-space:pre-wrap;
+    }
+
+    .actions{
+      margin-top:14px;
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      height:36px;
+      padding:0 14px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:#334155;
+      cursor:pointer;
+      font-size:13px;
+      user-select:none;
+      white-space:nowrap;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .btn:hover{background:#F8FAFF}
+    .btn.primary{
+      border-color:rgba(37,99,235,.28);
+      background:linear-gradient(180deg, rgba(37,99,235,.98), rgba(37,99,235,.90));
+      color:#fff;
+      font-weight:900;
+    }
+    .btn.primary:hover{background:linear-gradient(180deg, rgba(29,78,216,.98), rgba(29,78,216,.90))}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" aria-label="AI Workspace">
+        <span class="logo" aria-hidden="true"></span>
+        <span>AI Workspace</span>
+      </div>
+      <nav class="tabs" aria-label="顶部导航">
+        <a class="tab" href="index.html">工作台</a>
+        <a class="tab active" href="assets.html">成果中心</a>
+        <a class="tab" href="apps.html">应用中心</a>
+      </nav>
+      <div class="right">
+        <div class="pill" aria-label="当前状态">
+          <span style="width:8px;height:8px;border-radius:999px;background:#22C55E;display:inline-block"></span>
+          <span>在线</span>
+        </div>
+        <div class="avatar" title="用户头像" aria-label="用户头像">李</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="左侧栏">
+      <div class="side-section">
+        <a class="navlink" href="index.html">
+          <span class="dot" aria-hidden="true"></span>
+          <span>工作台首页</span>
+        </a>
+        <a class="navlink active" href="assets.html">
+          <span class="dot" aria-hidden="true"></span>
+          <span>成果中心</span>
+        </a>
+      </div>
+
+      <div class="side-title">对话历史</div>
+      <div class="subgroup" role="group" aria-label="对话历史分组">
+        <div class="subhead">
+          <span>今天</span>
+          <span class="badge">3</span>
+        </div>
+        <div class="sublist">
+          <button class="subitem" type="button"><span>整理待办与优先级</span></button>
+          <button class="subitem" type="button"><span>生成周报草稿</span></button>
+          <button class="subitem" type="button"><span>汇总需求变更</span></button>
+        </div>
+
+        <div class="subhead" style="border-top:1px solid var(--line)">
+          <span>昨天</span>
+          <span class="badge">2</span>
+        </div>
+        <div class="sublist">
+          <button class="subitem" type="button"><span>会议纪要结构化</span></button>
+          <button class="subitem" type="button"><span>项目里程碑梳理</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" aria-label="中间内容区">
+      <div class="content">
+        <div class="page">
+          <section class="card" aria-label="成果详情">
+            <div class="titlebar">
+              <a class="backlink" href="assets.html" aria-label="返回成果中心">← 返回成果中心</a>
+              <h1 class="title" id="dTitle">成果展示</h1>
+            </div>
+            <div class="result" id="dResult"></div>
+            <div class="actions" aria-label="底部按钮">
+              <button class="btn primary" type="button" id="btnRegen">基于此结果再生成</button>
+            </div>
+          </section>
+
+          <section class="card" aria-label="来源对话模块">
+            <h2 class="title" style="font-size:15px" id="cTitle">来源对话</h2>
+            <div class="thread" id="cThread" aria-label="对话内容"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var data = {
+        a1: {
+          title: 'Q3新品发布会策划方案',
+          type: '文本',
+          model: 'GPT-4o',
+          time: '2026-04-13 14:10',
+          app: '发布会筹备',
+          body: '【目标】\n- 明确发布会定位与核心受众\n\n【议程】\n- 开场与产品愿景\n- 核心功能演示\n- 客户案例与生态合作\n- Q&A\n\n【传播节奏】\n- 预热（T-7~T-1）\n- 直播/发布（T）\n- 复盘与二次传播（T+1~T+7）',
+          convUser: '帮我做一份 Q3 新品发布会的策划方案，包含议程与传播节奏。',
+          convAi: '好的，我会输出完整策划框架，并补齐议程结构与传播节奏，便于直接落地推进。'
+        },
+        a2: {
+          title: '海报视觉初稿',
+          type: '图片',
+          model: 'GPT-4o',
+          time: '2026-04-10 19:42',
+          app: '营销物料',
+          imageAlt: '海报视觉初稿',
+          conv: [
+            { role: 'user', text: '生成一张新品发布会海报初稿，偏简洁企业风。' },
+            { role: 'ai', text: '好的。我会用浅色背景、清晰层级与留白为主，输出第一版主视觉方向与排版建议。你希望主标题更偏“新品发布会”还是“产品发布”？' },
+            { role: 'user', text: '主标题用“Q3 新品发布会”，副标题突出“更轻、更快、更稳定”。' },
+            { role: 'ai', text: '收到。我会把主标题放在视觉重心位置，副标题在其下方形成两级层次；信息区（时间/地点/报名）在底部做模块化排列。是否需要放二维码？' },
+            { role: 'user', text: '需要二维码，右下角。整体尽量克制，不要花哨。' },
+            { role: 'ai', text: '明白。我会采用企业级简洁风：右下角二维码模块，左侧标题区，背景只做轻渐变与微弱装饰线条。下一步可以再定：主色更偏蓝还是更偏中性灰。' }
+          ]
+        },
+        a3: {
+          title: '周报总结',
+          type: '文本',
+          model: 'Claude Sonnet',
+          time: '2026-04-13 09:18',
+          app: '例行汇报',
+          body: '【本周目标】\n- 推进关键需求评审\n\n【进展】\n- 完成核心流程联调\n- 关键问题闭环\n\n【风险】\n- 依赖接口变更，需提前同步\n\n【下周计划】\n- 完成回归与灰度\n- 产出上线说明',
+          convUser: '把本周的工作内容整理成一份结构化周报。',
+          convAi: '按固定模板输出周报草稿，方便补充数据后直接发送。'
+        },
+        a4: {
+          title: '客户调研摘要',
+          type: '文件',
+          model: 'Gemini',
+          time: '2026-04-08 16:05',
+          app: '研究分析',
+          fileName: '客户调研摘要.docx',
+          convUser: '把调研资料提炼成摘要，并给出可执行建议。',
+          convAi: '已完成摘要提炼与建议整理，并生成文件用于沉淀与分享。'
+        },
+        a5: {
+          title: '接口变更影响评估',
+          type: '文本',
+          model: 'DeepSeek',
+          time: '2026-04-02 11:26',
+          app: '版本发布',
+          body: '【影响范围】\n- 登录态校验、订单查询\n\n【风险】\n- 兼容期不足导致灰度失败\n\n【建议】\n- 双写/兼容期 2 周\n- 增加监控与回滚开关',
+          convUser: '评估接口变更的影响范围，并给出风险与回滚建议。',
+          convAi: '输出影响范围清单、风险点与回滚策略，便于发布协同。'
+        },
+        a6: {
+          title: '合同要点提取',
+          type: '文件',
+          model: 'GPT-4o',
+          time: '2026-04-13 13:02',
+          app: '法务协同',
+          fileName: '合同要点提取.pdf',
+          convUser: '从合同中提取关键条款与风险点，给出复核清单。',
+          convAi: '已提取关键条款与风险点，并生成文件用于复核与留档。'
+        }
+      };
+
+      var id = '';
+      try {
+        var sp = new URLSearchParams(location.search);
+        id = sp.get('id') || 'a1';
+      } catch (e) { id = 'a1'; }
+
+      var d = data[id] || data.a1;
+      document.getElementById('dTitle').textContent = d.title;
+
+      var result = document.getElementById('dResult');
+      result.innerHTML = '';
+      if (d.type === '图片') {
+        var img = document.createElement('img');
+        img.className = 'result-image';
+        img.alt = d.imageAlt || d.title;
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800">' +
+            '<defs>' +
+              '<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+                '<stop offset="0" stop-color="#EAF0FF"/>' +
+                '<stop offset="1" stop-color="#FFFFFF"/>' +
+              '</linearGradient>' +
+            '</defs>' +
+            '<rect width="1200" height="800" fill="url(#g)"/>' +
+            '<rect x="80" y="80" width="1040" height="640" rx="28" fill="#FFFFFF" stroke="#E6EBF3"/>' +
+            '<circle cx="180" cy="180" r="36" fill="none" stroke="#2563EB" stroke-width="8"/>' +
+            '<path d="M160 180h40" stroke="#2563EB" stroke-width="8" stroke-linecap="round"/>' +
+            '<path d="M240 560l170-170 140 140 200-200 210 210" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>' +
+          '</svg>'
+        );
+        result.appendChild(img);
+      } else if (d.type === '文件') {
+        var file = document.createElement('div');
+        file.className = 'result-file';
+        file.innerHTML =
+          '<div class="file-left">' +
+            '<div class="file-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></svg></div>' +
+            '<div style="min-width:0">' +
+              '<div class="file-name"></div>' +
+              '<div class="file-meta"></div>' +
+            '</div>' +
+          '</div>';
+        file.querySelector('.file-name').textContent = d.fileName || d.title;
+        file.querySelector('.file-meta').textContent = '模型：' + d.model + ' · 时间：' + d.time + ' · 所属应用：' + d.app;
+        result.appendChild(file);
+      } else {
+        var text = document.createElement('div');
+        text.className = 'result-text';
+        text.textContent = d.body || '';
+        result.appendChild(text);
+      }
+
+      var cThread = document.getElementById('cThread');
+      cThread.innerHTML = '';
+      var conv = Array.isArray(d.conv) ? d.conv : [
+        { role: 'user', text: d.convUser || '' },
+        { role: 'ai', text: d.convAi || '' }
+      ];
+      for (var i = 0; i < conv.length; i++) {
+        var row = document.createElement('div');
+        row.className = conv[i].role === 'user' ? 'row user' : 'row ai';
+        if (conv[i].role === 'user') {
+          var b = document.createElement('div');
+          b.className = 'bubble';
+          b.textContent = conv[i].text || '';
+          row.appendChild(b);
+        } else {
+          var ab = document.createElement('div');
+          ab.className = 'ai-bubble';
+          ab.textContent = conv[i].text || '';
+          row.appendChild(ab);
+        }
+        cThread.appendChild(row);
+      }
+
+      function toast(text) {
+        var t = document.createElement('div');
+        t.style.position = 'fixed';
+        t.style.right = '16px';
+        t.style.bottom = '16px';
+        t.style.zIndex = '999';
+        t.style.background = '#FFFFFF';
+        t.style.border = '1px solid #E6EBF3';
+        t.style.boxShadow = '0 10px 30px rgba(15,23,42,.10)';
+        t.style.borderRadius = '14px';
+        t.style.padding = '10px 12px';
+        t.style.color = '#334155';
+        t.style.fontSize = '13px';
+        t.textContent = text;
+        document.body.appendChild(t);
+        setTimeout(function(){ t.style.opacity = '0'; t.style.transition = 'opacity .18s ease'; }, 1200);
+        setTimeout(function(){ if(t && t.parentNode) t.parentNode.removeChild(t); }, 1500);
+      }
+
+      var btn = document.getElementById('btnRegen');
+      if (btn) btn.addEventListener('click', function () { toast('已加入再生成（原型占位）'); });
+    })();
+  </script>
+</body>
+</html>
+

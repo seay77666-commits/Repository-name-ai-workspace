@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Workspace 智能工作台</title>
+  <style>
+    :root{
+      --bg:#F6F8FC;
+      --card:#FFFFFF;
+      --text:#0F172A;
+      --muted:#64748B;
+      --line:#E6EBF3;
+      --soft:#F1F5FF;
+      --primary:#2563EB;
+      --primary-2:#1D4ED8;
+      --shadow:0 8px 24px rgba(15,23,42,.08);
+      --shadow-sm:0 4px 14px rgba(15,23,42,.08);
+      --radius:14px;
+      --radius-sm:12px;
+      --nav-h:56px;
+      --side-w:260px;
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      background:var(--bg);
+    }
+
+    /* 顶部导航 */
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      height:var(--nav-h);
+      background:rgba(255,255,255,.86);
+      border-bottom:1px solid var(--line);
+      backdrop-filter:saturate(140%) blur(10px);
+    }
+    .topbar-inner{
+      height:100%;
+      display:flex;
+      align-items:center;
+      gap:18px;
+      padding:0 18px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      min-width:240px;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    .logo{
+      width:26px; height:26px; border-radius:8px;
+      background:linear-gradient(135deg, rgba(37,99,235,.14), rgba(37,99,235,.06));
+      border:1px solid rgba(37,99,235,.22);
+      position:relative;
+    }
+    .logo:before{
+      content:"";
+      position:absolute; inset:6px;
+      border-radius:6px;
+      border:1px solid rgba(37,99,235,.35);
+      background:rgba(37,99,235,.06);
+    }
+    .tabs{
+      display:flex; align-items:center; gap:6px;
+      flex:1;
+    }
+    .tab{
+      height:34px;
+      padding:0 12px;
+      border-radius:10px;
+      border:1px solid transparent;
+      color:var(--muted);
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:14px;
+      cursor:pointer;
+      user-select:none;
+      text-decoration:none;
+    }
+    .tab:hover{background:#fff; border-color:var(--line); color:#334155}
+    .tab.active{
+      background:var(--soft);
+      border-color:rgba(37,99,235,.18);
+      color:#1E40AF;
+      font-weight:600;
+    }
+    .right{
+      display:flex; align-items:center; gap:10px;
+    }
+    .pill{
+      height:34px;
+      padding:0 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--muted);
+      display:flex; align-items:center; gap:8px;
+      font-size:13px;
+    }
+    .avatar{
+      width:34px; height:34px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg,#fff,#F3F6FF);
+      display:grid; place-items:center;
+      color:#334155;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow:0 2px 8px rgba(15,23,42,.06);
+    }
+
+    /* 主布局 */
+    .layout{
+      height:calc(100vh - var(--nav-h));
+      display:flex;
+      overflow:hidden;
+    }
+
+    /* 左侧栏 */
+    .sidebar{
+      width:var(--side-w);
+      background:#fff;
+      border-right:1px solid var(--line);
+      padding:14px 12px;
+      overflow:auto;
+    }
+    .side-section{margin:8px 0 14px}
+    .newchat{
+      margin:10px 0 0;
+      border-style:dashed;
+      border-color:#D9E4FF;
+      color:#1E40AF;
+      font-weight:700;
+      background:linear-gradient(180deg, rgba(37,99,235,.08), rgba(37,99,235,.04));
+    }
+    .newchat:hover{background:linear-gradient(180deg, rgba(37,99,235,.10), rgba(37,99,235,.06))}
+    .side-title{
+      margin:10px 10px 8px;
+      font-size:12px;
+      color:#94A3B8;
+      letter-spacing:.6px;
+      text-transform:none;
+    }
+    .navitem{
+      width:100%;
+      display:flex; align-items:center; gap:10px;
+      padding:10px 10px;
+      border-radius:12px;
+      color:#334155;
+      border:1px solid transparent;
+      background:transparent;
+      cursor:pointer;
+      font-size:14px;
+      text-align:left;
+    }
+    .navitem:hover{background:#F8FAFF; border-color:var(--line)}
+    .navitem.active{
+      background:var(--soft);
+      border-color:rgba(37,99,235,.18);
+      color:#1E40AF;
+      font-weight:600;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:999px;
+      background:#CBD5E1;
+    }
+    .navitem.active .dot{background:rgba(37,99,235,.75)}
+    .subgroup{
+      border:1px solid var(--line);
+      border-radius:var(--radius-sm);
+      background:#fff;
+      overflow:hidden;
+      box-shadow:0 2px 10px rgba(15,23,42,.04);
+    }
+    .subhead{
+      padding:10px 12px;
+      font-size:13px;
+      color:#475569;
+      background:#F8FAFF;
+      border-bottom:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .sublist{padding:6px}
+    .subitem{
+      width:100%;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      padding:9px 10px;
+      border-radius:10px;
+      border:1px solid transparent;
+      background:transparent;
+      cursor:pointer;
+      color:#334155;
+      font-size:13px;
+      text-align:left;
+    }
+    .subitem:hover{background:#F6F9FF; border-color:#DFE8FF}
+    .subitem.active{
+      background:rgba(37,99,235,.10);
+      border-color:rgba(37,99,235,.20);
+      color:#1E40AF;
+      font-weight:700;
+    }
+    .badge{
+      font-size:12px;
+      color:#64748B;
+      background:#F1F5F9;
+      border:1px solid #E2E8F0;
+      padding:2px 8px;
+      border-radius:999px;
+    }
+
+    /* 中间内容区：对话页 */
+    .main{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+    .content{
+      flex:1;
+      overflow:auto;
+      padding:16px 22px 92px;
+    }
+    .chat{
+      max-width:960px;
+      margin:0 auto;
+    }
+
+    /* 会话栏（已移除） */
+    .modelbtn{
+      height:32px;
+      padding:0 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:#334155;
+      cursor:pointer;
+      font-size:13px;
+      display:inline-flex;
+      align-items:center;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .modelbtn:hover{background:#F8FAFF}
+
+    .dropdown-menu{
+      position:fixed;
+      z-index:1000;
+      min-width:180px;
+      background:#FFFFFF;
+      border:1px solid var(--line);
+      border-radius:14px;
+      box-shadow:0 18px 44px rgba(15,23,42,.14);
+      padding:6px;
+    }
+    .dropdown-item{
+      width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid transparent;
+      background:transparent;
+      cursor:pointer;
+      font-size:13px;
+      color:#0F172A;
+      text-align:left;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .dropdown-item:hover{background:#F6F9FF; border-color:#DFE8FF}
+    .dropdown-item.active{
+      background:rgba(37,99,235,.10);
+      border-color:rgba(37,99,235,.20);
+      color:#1E40AF;
+      font-weight:800;
+    }
+    .dropdown-check{
+      width:16px;
+      height:16px;
+      border-radius:6px;
+      border:1px solid #E2E8F0;
+      background:#F8FAFF;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      color:#1E40AF;
+      font-size:12px;
+      line-height:1;
+    }
+
+    /* 对话流 */
+    .thread{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .row{
+      display:flex;
+      gap:12px;
+      align-items:flex-end;
+    }
+    .row.user{justify-content:flex-end}
+    .row.ai{justify-content:flex-start}
+    .bubble{
+      max-width:72%;
+      background:linear-gradient(180deg, rgba(37,99,235,.10), rgba(37,99,235,.06));
+      border:1px solid rgba(37,99,235,.18);
+      color:#0B2A6B;
+      padding:12px 14px;
+      border-radius:18px;
+      border-bottom-right-radius:8px;
+      box-shadow:0 6px 18px rgba(37,99,235,.10);
+      font-size:14px;
+      line-height:1.6;
+      white-space:pre-wrap;
+    }
+
+    .ai-card{
+      max-width:78%;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px 16px 14px;
+      box-shadow:0 10px 28px rgba(15,23,42,.10);
+    }
+    .ai-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      padding-bottom:12px;
+      margin-bottom:12px;
+      border-bottom:1px solid #EEF2FF;
+    }
+    .ai-title{
+      margin:0;
+      font-size:16px;
+      font-weight:900;
+      letter-spacing:.2px;
+      color:#0F172A;
+    }
+    .ai-desc{
+      margin:6px 0 0;
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.6;
+    }
+    .ai-body{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+    .section{
+      border:1px solid #EAF0FF;
+      background:linear-gradient(180deg, #FBFCFF, #FFFFFF);
+      border-radius:14px;
+      padding:12px 12px;
+    }
+    .section h4{
+      margin:0 0 10px;
+      font-size:13px;
+      font-weight:900;
+      color:#0F172A;
+      letter-spacing:.2px;
+    }
+    .section h4:before{
+      content:"";
+      display:inline-block;
+      width:8px;
+      height:8px;
+      border-radius:999px;
+      background:rgba(37,99,235,.55);
+      margin-right:8px;
+      transform:translateY(-1px);
+    }
+    .list{
+      margin:0;
+      padding-left:18px;
+      color:#334155;
+      font-size:13px;
+      line-height:1.7;
+    }
+    .kv{
+      display:grid;
+      grid-template-columns:120px 1fr;
+      gap:8px 10px;
+      font-size:13px;
+      color:#334155;
+    }
+    .k{color:#64748B}
+    .v{color:#0F172A}
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      padding-top:12px;
+      border-top:1px solid #EEF2FF;
+    }
+    .btn{
+      height:32px;
+      padding:0 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:#334155;
+      cursor:pointer;
+      font-size:13px;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .btn:hover{background:#F8FAFF}
+    .btn.primary{
+      background:var(--primary);
+      border-color:rgba(37,99,235,.35);
+      color:#fff;
+    }
+    .btn.primary:hover{background:var(--primary-2)}
+
+    /* 底部固定输入框 */
+    .composer{
+      position:sticky;
+      bottom:0;
+      background:rgba(246,248,252,.86);
+      backdrop-filter:saturate(140%) blur(10px);
+      border-top:1px solid var(--line);
+      padding:14px 22px;
+    }
+    .composer-inner{
+      max-width:960px;
+      margin:0 auto;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      box-shadow:0 10px 28px rgba(15,23,42,.08);
+      padding:16px 16px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .composer-inner:focus-within{
+      border-color:rgba(37,99,235,.30);
+      box-shadow:0 12px 34px rgba(37,99,235,.12), 0 10px 28px rgba(15,23,42,.06);
+    }
+    .composer-actions{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .composer-left{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .toolbtn{
+      height:32px;
+      padding:0 12px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:#334155;
+      cursor:pointer;
+      font-size:13px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .toolbtn:hover{background:#F8FAFF}
+    .toolbtn.icon{
+      width:32px;
+      padding:0;
+      justify-content:center;
+      gap:0;
+    }
+    .toolbtn.icon svg{
+      width:18px;
+      height:18px;
+      stroke:currentColor;
+      fill:none;
+      stroke-width:1.8;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+    .textbox{
+      border:0;
+      outline:none;
+      font-size:14px;
+      font-family:var(--font);
+      color:#0F172A;
+      background:transparent;
+      padding:2px 2px;
+      width:100%;
+      min-height:130px;
+      resize:none;
+      line-height:1.6;
+    }
+    .composer-preview{
+      display:none;
+      gap:10px;
+      flex-wrap:wrap;
+      padding:10px 10px;
+      border-radius:14px;
+      border:1px solid #EEF2FF;
+      background:#FBFCFF;
+    }
+    .pick{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid #E2E8F0;
+      background:#FFFFFF;
+      box-shadow:0 6px 18px rgba(15,23,42,.06);
+      max-width:100%;
+    }
+    .pick-thumb{
+      width:32px;
+      height:32px;
+      border-radius:10px;
+      border:1px solid #E2E8F0;
+      object-fit:cover;
+      background:#F8FAFF;
+      flex:0 0 auto;
+    }
+    .pick-ic{
+      width:18px;
+      height:18px;
+      color:#2563EB;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      flex:0 0 auto;
+    }
+    .pick-ic svg{
+      width:18px;
+      height:18px;
+      stroke:currentColor;
+      fill:none;
+      stroke-width:1.8;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+    .pick-name{
+      font-size:13px;
+      color:#0F172A;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      max-width:520px;
+    }
+
+    .attach-line{
+      margin-top:10px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .msg-file{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid #E2E8F0;
+      background:#FFFFFF;
+      box-shadow:0 6px 18px rgba(15,23,42,.06);
+      max-width:100%;
+    }
+    .msg-img{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid #E2E8F0;
+      background:#FFFFFF;
+      box-shadow:0 6px 18px rgba(15,23,42,.06);
+      max-width:100%;
+    }
+    .msg-img img{
+      width:44px;
+      height:44px;
+      border-radius:12px;
+      border:1px solid #E2E8F0;
+      object-fit:cover;
+      background:#F8FAFF;
+      flex:0 0 auto;
+    }
+    .send{
+      height:40px;
+      padding:0 18px;
+      border-radius:12px;
+      border:1px solid rgba(37,99,235,.28);
+      background:linear-gradient(180deg, rgba(37,99,235,.98), rgba(37,99,235,.90));
+      color:#fff;
+      cursor:pointer;
+      font-weight:800;
+      letter-spacing:.2px;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .send:hover{background:linear-gradient(180deg, rgba(29,78,216,.98), rgba(29,78,216,.90))}
+
+    @media (max-width: 980px){
+      :root{--side-w:240px}
+      .chat{max-width:880px}
+      .composer-inner{max-width:880px}
+      .bubble{max-width:76%}
+      .ai-card{max-width:90%}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" aria-label="AI Workspace">
+        <span class="logo" aria-hidden="true"></span>
+        <span>AI Workspace</span>
+      </div>
+
+      <nav class="tabs" aria-label="顶部导航">
+        <a class="tab active" href="index.html">工作台</a>
+        <a class="tab" href="assets.html">成果中心</a>
+        <a class="tab" href="apps.html">应用中心</a>
+      </nav>
+
+      <div class="right">
+        <div class="pill" aria-label="当前状态">
+          <span style="width:8px;height:8px;border-radius:999px;background:#22C55E;display:inline-block"></span>
+          <span>在线</span>
+        </div>
+        <div class="avatar" title="用户头像" aria-label="用户头像">李</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="左侧栏">
+      <div class="side-section">
+        <button class="navitem active" type="button">
+          <span class="dot" aria-hidden="true"></span>
+          <span>工作台首页</span>
+        </button>
+        <a class="navitem" href="assets.html">
+          <span class="dot" aria-hidden="true"></span>
+          <span>成果中心</span>
+        </a>
+      </div>
+
+      <div class="side-title">对话历史</div>
+      <div class="subgroup" role="group" aria-label="对话历史分组">
+        <div class="subhead">
+          <span>今天</span>
+          <span class="badge">3</span>
+        </div>
+        <div class="sublist">
+          <button class="subitem active" type="button">
+            <span>整理待办与优先级</span>
+          </button>
+          <button class="subitem" type="button">
+            <span>生成周报草稿</span>
+          </button>
+          <button class="subitem" type="button">
+            <span>汇总需求变更</span>
+          </button>
+        </div>
+
+        <div class="subhead" style="border-top:1px solid var(--line)">
+          <span>昨天</span>
+          <span class="badge">2</span>
+        </div>
+        <div class="sublist">
+          <button class="subitem" type="button">
+            <span>会议纪要结构化</span>
+          </button>
+          <button class="subitem" type="button">
+            <span>项目里程碑梳理</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" aria-label="中间内容区">
+      <div class="content" id="content">
+        <div class="chat" aria-label="对话页">
+          <section class="thread" id="thread" aria-label="对话流">
+            <div class="row user">
+              <div class="bubble">帮我把今天的待办按优先级整理一下，并给出下一步行动清单。</div>
+            </div>
+
+            <div class="row ai">
+              <div class="ai-card" aria-label="AI结果卡片">
+                <div class="ai-head">
+                  <div>
+                    <p class="ai-title">待办优先级整理（建议稿）</p>
+                    <p class="ai-desc">我已按“紧急度 × 影响范围”做了初步分层，下面是可直接执行的行动清单。</p>
+                  </div>
+                </div>
+
+                <div class="ai-body">
+                  <div class="section">
+                    <h4>优先级分组</h4>
+                    <ul class="list">
+                      <li><b>P0（立即处理）</b>：影响交付或阻塞多人协作的事项</li>
+                      <li><b>P1（今天完成）</b>：对当日推进关键、可在 2 小时内闭环</li>
+                      <li><b>P2（本周推进）</b>：需要依赖/信息收集/跨团队同步</li>
+                    </ul>
+                  </div>
+
+                  <div class="section">
+                    <h4>下一步行动清单</h4>
+                    <div class="kv" role="list">
+                      <div class="k" role="listitem">第 1 步</div><div class="v">列出所有待办（含截止时间、负责人、阻塞项）</div>
+                      <div class="k" role="listitem">第 2 步</div><div class="v">标记 P0：是否阻塞上线/是否影响多人/是否有硬性时点</div>
+                      <div class="k" role="listitem">第 3 步</div><div class="v">把 P1 拆成可在 30–60 分钟完成的小任务并排期</div>
+                      <div class="k" role="listitem">第 4 步</div><div class="v">对 P2 发起同步：补齐信息、明确依赖、锁定下一次检查点</div>
+                    </div>
+                  </div>
+
+                  <div class="actions" aria-label="操作按钮">
+                    <button class="btn primary" type="button" id="btnMakeChecklist">生成可执行清单</button>
+                    <button class="btn" type="button" id="btnAskDetail">补充关键信息</button>
+                    <button class="btn" type="button" id="btnExport">导出为文本</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="composer" aria-label="底部固定输入框">
+        <div class="composer-inner">
+          <textarea class="textbox" id="input" placeholder="输入你的需求或补充信息..."></textarea>
+          <div class="composer-preview" id="composerPreview" aria-label="附件预览"></div>
+          <div class="composer-actions" aria-label="操作栏">
+            <div class="composer-left" aria-label="左侧操作">
+              <button class="toolbtn icon" type="button" id="btnUpload" aria-label="上传">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.5V16a5 5 0 0 1-5 5H7a5 5 0 0 1 0-10h10a3.5 3.5 0 0 1 0 7H9a2 2 0 0 1 0-4h8"/></svg>
+              </button>
+              <button class="modelbtn" type="button" id="btnModelBottom">模型：GPT-4o ▾</button>
+            </div>
+            <button class="send" id="send" type="button">发送</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var input = document.getElementById('input');
+      var send = document.getElementById('send');
+      var content = document.getElementById('content');
+      var thread = document.getElementById('thread');
+      var preview = document.getElementById('composerPreview');
+
+      function toast(text) {
+        var t = document.createElement('div');
+        t.style.position = 'fixed';
+        t.style.right = '16px';
+        t.style.bottom = '16px';
+        t.style.zIndex = '999';
+        t.style.background = '#FFFFFF';
+        t.style.border = '1px solid #E6EBF3';
+        t.style.boxShadow = '0 10px 30px rgba(15,23,42,.10)';
+        t.style.borderRadius = '14px';
+        t.style.padding = '10px 12px';
+        t.style.color = '#334155';
+        t.style.fontSize = '13px';
+        t.textContent = text;
+        document.body.appendChild(t);
+        setTimeout(function(){ t.style.opacity = '0'; t.style.transition = 'opacity .18s ease'; }, 1200);
+        setTimeout(function(){ if(t && t.parentNode) t.parentNode.removeChild(t); }, 1500);
+      }
+
+      var MODEL_KEY = 'ai_workspace_model';
+      var MODEL_LIST = ['GPT-4o', 'Claude Sonnet', 'Gemini', 'DeepSeek'];
+
+      function getModel() {
+        var v = '';
+        try { v = localStorage.getItem(MODEL_KEY) || ''; } catch (e) {}
+        if (MODEL_LIST.indexOf(v) === -1) v = 'GPT-4o';
+        return v;
+      }
+      function setModel(v) {
+        if (MODEL_LIST.indexOf(v) === -1) return;
+        try { localStorage.setItem(MODEL_KEY, v); } catch (e) {}
+      }
+      var currentAbility = '';
+
+      function setConfigButtonText(btn) {
+        if (!btn) return;
+        if (currentAbility) btn.textContent = '能力：' + currentAbility + ' ▾';
+        else btn.textContent = '模型：' + getModel() + ' ▾';
+      }
+      function closeModelMenu() {
+        var m = document.getElementById('modelMenu');
+        if (m && m.parentNode) m.parentNode.removeChild(m);
+      }
+      function openModelMenu(btn) {
+        closeModelMenu();
+        var rect = btn.getBoundingClientRect();
+        var m = document.createElement('div');
+        m.className = 'dropdown-menu';
+        m.id = 'modelMenu';
+
+        var current = getModel();
+        var items = currentAbility ? [currentAbility].concat(MODEL_LIST) : MODEL_LIST.slice();
+        for (var i = 0; i < items.length; i++) {
+          (function (name) {
+            var item = document.createElement('button');
+            item.type = 'button';
+            var isAbility = currentAbility && name === currentAbility;
+            var isActive = isAbility ? true : (name === current && !currentAbility);
+            item.className = 'dropdown-item' + (isActive ? ' active' : '');
+            item.innerHTML =
+              '<span>' + name + '</span>' +
+              '<span class="dropdown-check">' + (isActive ? '✓' : '') + '</span>';
+            item.addEventListener('click', function (e) {
+              e.stopPropagation();
+              if (currentAbility && name === currentAbility) {
+                setConfigButtonText(btn);
+                closeModelMenu();
+                return;
+              }
+              currentAbility = '';
+              setModel(name);
+              setConfigButtonText(btn);
+              closeModelMenu();
+              toast('已切换：' + name);
+            });
+            m.appendChild(item);
+          })(items[i]);
+        }
+
+        document.body.appendChild(m);
+        var left = Math.min(rect.left, window.innerWidth - m.offsetWidth - 12);
+        var top = rect.bottom + 8;
+        if (top + m.offsetHeight + 12 > window.innerHeight) top = rect.top - m.offsetHeight - 8;
+        m.style.left = Math.max(12, left) + 'px';
+        m.style.top = Math.max(12, top) + 'px';
+
+        setTimeout(function () {
+          function onDocDown(e) {
+            if (e.target === btn) return;
+            if (m.contains(e.target)) return;
+            closeModelMenu();
+            document.removeEventListener('mousedown', onDocDown, true);
+          }
+          document.addEventListener('mousedown', onDocDown, true);
+        }, 0);
+      }
+
+      function scrollToBottom() {
+        if (!content) return;
+        content.scrollTop = content.scrollHeight;
+      }
+
+      var fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.multiple = true;
+      fileInput.style.display = 'none';
+      document.body.appendChild(fileInput);
+
+      var imageInput = document.createElement('input');
+      imageInput.type = 'file';
+      imageInput.accept = 'image/*';
+      imageInput.multiple = true;
+      imageInput.style.display = 'none';
+      document.body.appendChild(imageInput);
+
+      var pickedFiles = [];
+      var pickedImages = [];
+
+      function renderPreview() {
+        if (!preview) return;
+        preview.innerHTML = '';
+
+        function addFileCard(name) {
+          var card = document.createElement('div');
+          card.className = 'pick';
+          var ic = document.createElement('span');
+          ic.className = 'pick-ic';
+          ic.innerHTML = '<svg viewBox="0 0 24 24"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></svg>';
+          var nm = document.createElement('div');
+          nm.className = 'pick-name';
+          nm.textContent = name;
+          card.appendChild(ic);
+          card.appendChild(nm);
+          preview.appendChild(card);
+        }
+
+        function addImageCard(name, url) {
+          var card = document.createElement('div');
+          card.className = 'pick';
+          var img = document.createElement('img');
+          img.className = 'pick-thumb';
+          img.src = url;
+          img.alt = name;
+          var nm = document.createElement('div');
+          nm.className = 'pick-name';
+          nm.textContent = name;
+          card.appendChild(img);
+          card.appendChild(nm);
+          preview.appendChild(card);
+        }
+
+        for (var i = 0; i < pickedFiles.length; i++) addFileCard(pickedFiles[i].file.name);
+        for (var j = 0; j < pickedImages.length; j++) addImageCard(pickedImages[j].file.name, pickedImages[j].url);
+
+        preview.style.display = (pickedFiles.length || pickedImages.length) ? 'flex' : 'none';
+      }
+
+      function readImages(files, done) {
+        var list = [];
+        var idx = 0;
+        function next() {
+          if (idx >= files.length) { done(list); return; }
+          var f = files[idx++];
+          var r = new FileReader();
+          r.onload = function () {
+            list.push({ file: f, url: String(r.result || '') });
+            next();
+          };
+          r.onerror = function () { next(); };
+          r.readAsDataURL(f);
+        }
+        next();
+      }
+
+      function doSend() {
+        var v = (input && input.value ? input.value : '').trim();
+        if (!v && !pickedFiles.length && !pickedImages.length) { if (input) input.focus(); return; }
+        if (!thread) return;
+
+        var row = document.createElement('div');
+        row.className = 'row user';
+
+        var wrap = document.createElement('div');
+
+        if (v) {
+          var bubble = document.createElement('div');
+          bubble.className = 'bubble';
+          bubble.textContent = v;
+          wrap.appendChild(bubble);
+        }
+
+        if (pickedFiles.length || pickedImages.length) {
+          var line = document.createElement('div');
+          line.className = 'attach-line';
+
+          for (var i = 0; i < pickedFiles.length; i++) {
+            var f = pickedFiles[i].file;
+            var fileCard = document.createElement('div');
+            fileCard.className = 'msg-file';
+            fileCard.innerHTML =
+              '<span class="pick-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></svg></span>' +
+              '<span class="pick-name"></span>';
+            fileCard.querySelector('.pick-name').textContent = f.name;
+            line.appendChild(fileCard);
+          }
+
+          for (var j = 0; j < pickedImages.length; j++) {
+            var im = pickedImages[j];
+            var imgCard = document.createElement('div');
+            imgCard.className = 'msg-img';
+            var img = document.createElement('img');
+            img.src = im.url;
+            img.alt = im.file.name;
+            var nm = document.createElement('span');
+            nm.className = 'pick-name';
+            nm.textContent = im.file.name;
+            imgCard.appendChild(img);
+            imgCard.appendChild(nm);
+            line.appendChild(imgCard);
+          }
+
+          wrap.appendChild(line);
+        }
+
+        row.appendChild(wrap);
+        thread.appendChild(row);
+
+        input.value = '';
+        pickedFiles = [];
+        pickedImages = [];
+        fileInput.value = '';
+        imageInput.value = '';
+        renderPreview();
+
+        scrollToBottom();
+        input.focus();
+      }
+
+      if (send) send.addEventListener('click', doSend);
+      if (input) input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          doSend();
+        }
+      });
+
+      var btnUpload = document.getElementById('btnUpload');
+      function closeUploadMenu() {
+        var m = document.getElementById('uploadMenu');
+        if (m && m.parentNode) m.parentNode.removeChild(m);
+      }
+      function openUploadMenu(btn) {
+        closeUploadMenu();
+        var rect = btn.getBoundingClientRect();
+        var m = document.createElement('div');
+        m.className = 'dropdown-menu';
+        m.id = 'uploadMenu';
+
+        function addItem(label, onClick) {
+          var item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'dropdown-item';
+          item.innerHTML = '<span>' + label + '</span><span class="dropdown-check"></span>';
+          item.addEventListener('click', function (e) {
+            e.stopPropagation();
+            closeUploadMenu();
+            onClick();
+          });
+          m.appendChild(item);
+        }
+
+        addItem('上传文件', function(){ fileInput.click(); });
+        addItem('上传图片', function(){ imageInput.click(); });
+
+        document.body.appendChild(m);
+        var left = Math.min(rect.left, window.innerWidth - m.offsetWidth - 12);
+        var top = rect.bottom + 8;
+        if (top + m.offsetHeight + 12 > window.innerHeight) top = rect.top - m.offsetHeight - 8;
+        m.style.left = Math.max(12, left) + 'px';
+        m.style.top = Math.max(12, top) + 'px';
+
+        setTimeout(function () {
+          function onDocDown(e) {
+            if (e.target === btn) return;
+            if (m.contains(e.target)) return;
+            closeUploadMenu();
+            document.removeEventListener('mousedown', onDocDown, true);
+          }
+          document.addEventListener('mousedown', onDocDown, true);
+        }, 0);
+      }
+      if (btnUpload) btnUpload.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var exists = document.getElementById('uploadMenu');
+        if (exists) { closeUploadMenu(); return; }
+        openUploadMenu(btnUpload);
+      });
+
+      fileInput.addEventListener('change', function () {
+        var fs = Array.prototype.slice.call(fileInput.files || []);
+        pickedFiles = fs.map(function (f) { return { file: f }; });
+        renderPreview();
+        if (pickedFiles.length) toast('已选择附件：' + pickedFiles.length + ' 个');
+      });
+      imageInput.addEventListener('change', function () {
+        var fs = Array.prototype.slice.call(imageInput.files || []);
+        readImages(fs, function (items) {
+          pickedImages = items;
+          renderPreview();
+          if (pickedImages.length) toast('已选择图片：' + pickedImages.length + ' 张');
+        });
+      });
+
+      function setAbility(name) {
+        currentAbility = name || '';
+        if (btnModelBottom) setConfigButtonText(btnModelBottom);
+      }
+
+      var sessions = {
+        '整理待办与优先级': {
+          ability: '',
+          model: 'GPT-4o',
+          user: '帮我把今天的待办按优先级整理一下，并给出下一步行动清单。',
+          aiTitle: '待办优先级整理（建议稿）',
+          aiDesc: '我已按“紧急度 × 影响范围”做了初步分层，下面是可直接执行的行动清单。',
+          priority: [
+            ['P0（立即处理）', '影响交付或阻塞多人协作的事项'],
+            ['P1（今天完成）', '对当日推进关键、可在 2 小时内闭环'],
+            ['P2（本周推进）', '需要依赖/信息收集/跨团队同步']
+          ],
+          actions: [
+            ['第 1 步', '列出所有待办（含截止时间、负责人、阻塞项）'],
+            ['第 2 步', '标记 P0：是否阻塞上线/是否影响多人/是否有硬性时点'],
+            ['第 3 步', '把 P1 拆成可在 30–60 分钟完成的小任务并排期'],
+            ['第 4 步', '对 P2 发起同步：补齐信息、明确依赖、锁定下一次检查点']
+          ]
+        },
+        '生成周报草稿': {
+          ability: 'PPT生成',
+          model: 'Claude Sonnet',
+          user: '基于本周进展，生成一份结构化周报草稿，并给出可直接发送的摘要。',
+          aiTitle: '周报草稿（结构化）',
+          aiDesc: '我已按“目标 / 进展 / 风险 / 下周计划”组织内容，你可直接补充数字与负责人。',
+          priority: [
+            ['重点进展', '列出 3–5 条可量化成果'],
+            ['主要风险', '说明影响与建议的应对措施'],
+            ['下周计划', '按模块拆分并标注负责人']
+          ],
+          actions: [
+            ['第 1 步', '补齐本周关键数据（完成率、里程碑、上线项）'],
+            ['第 2 步', '确认风险项是否需要升级同步'],
+            ['第 3 步', '输出对外版本并发送到固定群/邮件'],
+            ['第 4 步', '沉淀到成果中心并打标签']
+          ]
+        },
+        '汇总需求变更': {
+          ability: '搜索整合',
+          model: 'Gemini',
+          user: '把最近的需求变更按模块汇总，并标注影响范围与优先级。',
+          aiTitle: '需求变更汇总（模块视图）',
+          aiDesc: '我已按“模块 / 变更点 / 影响范围 / 优先级”整理为可同步清单。',
+          priority: [
+            ['核心链路', '影响注册/登录/支付等关键流程'],
+            ['体验优化', '不影响主链路但影响用户满意度'],
+            ['技术调整', '接口/埋点/权限等变更']
+          ],
+          actions: [
+            ['第 1 步', '按模块列出变更点与负责人'],
+            ['第 2 步', '标注影响范围（前端/后端/测试/数据）'],
+            ['第 3 步', '确定优先级与上线窗口'],
+            ['第 4 步', '同步到相关团队并更新里程碑']
+          ]
+        },
+        '会议纪要结构化': {
+          ability: '文档摘要',
+          model: 'GPT-4o',
+          user: '把会议记录整理成：决策 / 待办 / 风险，并输出行动项清单。',
+          aiTitle: '会议纪要（结构化）',
+          aiDesc: '已按可执行格式整理，便于直接派单与跟踪。',
+          priority: [
+            ['决策', '明确结论与负责人'],
+            ['待办', '可拆分的行动项与截止时间'],
+            ['风险', '影响与需要升级的事项']
+          ],
+          actions: [
+            ['第 1 步', '补齐缺失信息（日期/参会人/议题）'],
+            ['第 2 步', '将待办拆分并分配负责人'],
+            ['第 3 步', '确定下次检查点与产出物'],
+            ['第 4 步', '沉淀到成果中心']
+          ]
+        },
+        '项目里程碑梳理': {
+          ability: '',
+          model: 'DeepSeek',
+          user: '梳理本季度项目里程碑，输出时间线、关键依赖与风险提示。',
+          aiTitle: '里程碑梳理（时间线）',
+          aiDesc: '我已按“阶段目标 / 里程碑 / 依赖 / 风险”形成可跟踪清单。',
+          priority: [
+            ['里程碑', '明确阶段验收标准'],
+            ['依赖', '跨团队输入与接口约束'],
+            ['风险', '延期点与预案']
+          ],
+          actions: [
+            ['第 1 步', '列出里程碑与目标验收口径'],
+            ['第 2 步', '识别依赖并锁定时间点'],
+            ['第 3 步', '补齐资源与排期'],
+            ['第 4 步', '形成周度跟踪节奏']
+          ]
+        }
+      };
+
+      function setActiveHistory(title) {
+        var items = document.querySelectorAll('.subitem');
+        for (var i = 0; i < items.length; i++) {
+          var t = (items[i].textContent || '').trim();
+          if (t === title) items[i].classList.add('active');
+          else items[i].classList.remove('active');
+        }
+      }
+
+      function renderSession(title) {
+        var s = sessions[title];
+        if (!s || !thread) return;
+
+        setActiveHistory(title);
+        if (s.model) setModel(s.model);
+        setAbility(s.ability || '');
+
+        thread.innerHTML =
+          '<div class="row user"><div class="bubble"></div></div>' +
+          '<div class="row ai">' +
+            '<div class="ai-card" aria-label="AI结果卡片">' +
+              '<div class="ai-head"><div>' +
+                '<p class="ai-title"></p>' +
+                '<p class="ai-desc"></p>' +
+              '</div></div>' +
+              '<div class="ai-body">' +
+                '<div class="section"><h4>优先级分组</h4><ul class="list" id="priList"></ul></div>' +
+                '<div class="section"><h4>下一步行动清单</h4><div class="kv" role="list" id="actList"></div></div>' +
+                '<div class="actions" aria-label="操作按钮">' +
+                  '<button class="btn primary" type="button" id="btnMakeChecklist">生成可执行清单</button>' +
+                  '<button class="btn" type="button" id="btnAskDetail">补充关键信息</button>' +
+                  '<button class="btn" type="button" id="btnExport">导出为文本</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        thread.querySelector('.row.user .bubble').textContent = s.user || '';
+        thread.querySelector('.ai-title').textContent = s.aiTitle || '';
+        thread.querySelector('.ai-desc').textContent = s.aiDesc || '';
+
+        var pri = thread.querySelector('#priList');
+        for (var i = 0; i < s.priority.length; i++) {
+          var li = document.createElement('li');
+          li.innerHTML = '<b>' + s.priority[i][0] + '</b>：' + s.priority[i][1];
+          pri.appendChild(li);
+        }
+
+        var act = thread.querySelector('#actList');
+        for (var j = 0; j < s.actions.length; j++) {
+          var k = document.createElement('div');
+          k.className = 'k';
+          k.setAttribute('role', 'listitem');
+          k.textContent = s.actions[j][0];
+          var v = document.createElement('div');
+          v.className = 'v';
+          v.textContent = s.actions[j][1];
+          act.appendChild(k);
+          act.appendChild(v);
+        }
+
+        var btnMakeChecklist = document.getElementById('btnMakeChecklist');
+        var btnAskDetail = document.getElementById('btnAskDetail');
+        var btnExport = document.getElementById('btnExport');
+        if (btnMakeChecklist) btnMakeChecklist.addEventListener('click', function(){ toast('生成可执行清单（原型占位）'); });
+        if (btnAskDetail) btnAskDetail.addEventListener('click', function(){ toast('补充关键信息（原型占位）'); });
+        if (btnExport) btnExport.addEventListener('click', function(){ toast('导出为文本（原型占位）'); });
+
+        input.value = '';
+        pickedFiles = [];
+        pickedImages = [];
+        fileInput.value = '';
+        imageInput.value = '';
+        renderPreview();
+        scrollToBottom();
+        input.focus();
+      }
+
+      var btnModelBottom = document.getElementById('btnModelBottom');
+      if (btnModelBottom) {
+        setConfigButtonText(btnModelBottom);
+        btnModelBottom.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var exists = document.getElementById('modelMenu');
+          if (exists) { closeModelMenu(); return; }
+          openModelMenu(btnModelBottom);
+        });
+      }
+
+      var historyBtns = document.querySelectorAll('.subitem');
+      for (var i = 0; i < historyBtns.length; i++) {
+        historyBtns[i].addEventListener('click', function () {
+          var title = (this.textContent || '').trim();
+          renderSession(title);
+        });
+      }
+
+      renderSession('整理待办与优先级');
+
+      if (input) input.focus();
+      scrollToBottom();
+    })();
+  </script>
+</body>
+</html>
+
